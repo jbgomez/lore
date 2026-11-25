@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to Lore are recorded here. The skill follows
+[Semantic Versioning](https://semver.org/). The protocol carries its own
+version, noted with each release.
+
+## 0.1.0 — 2026-11-25
+
+Initial release. Implements protocol version 0.1.
+
+### Added
+
+- **Protocol specification** (`skills/lore/references/protocol.md`): workspace
+  location and discovery, project identity, document semantics, derived
+  project status, state reconciliation, lifecycle operations, Git and privacy
+  behavior, trust rules, limits, and non-goals.
+- **Agent Skill** (`skills/lore/`): `SKILL.md` covering workspace and project
+  resolution and the core workflows; a workflow reference with step-by-step
+  procedures and edge cases for initialize, create, list, inspect, resume,
+  maintain, checkpoint, complete, archive, restore, and adopt.
+- **Adoption** of existing project material from any location the user
+  names — in the repository, in another repository, or outside any — in any
+  shape, with explicit rules for moving versus copying and for tracked
+  sources.
+- **Templates** for `START_HERE.md`, `PLAN.md`, `TODO.md`, `HANDOFF.md`, and
+  `DECISIONS.md`.
+- **Example workspace** (`examples/router-migration/`): a mid-project React
+  Router migration with a handoff, decisions, findings, and a blocker.
+- **Validation**: a structural check script, behavioral evaluation scenarios,
+  activation test queries, a disposable fixture repository, and the recorded
+  results of the 0.1.0 evaluation.

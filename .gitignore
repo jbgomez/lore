@@ -1,0 +1,10 @@
+# Lore workspaces used while developing Lore itself are private, like any other.
+# (Example and fixture workspaces live under examples/ and tests/fixtures/.)
+/.lore/
+
+# Skill archives built for upload
+*.zip
+
+# OS and editor noise
+.DS_Store
+*.swp
