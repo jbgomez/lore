@@ -1,0 +1,28 @@
+[
+  { "query": "Create a Lore project for migrating our application from Webpack to Vite.", "should_trigger": true, "note": "Names Lore; create." },
+  { "query": "What Lore projects do I have?", "should_trigger": true, "note": "Names Lore; list." },
+  { "query": "Initialize Lore in this repository.", "should_trigger": true, "note": "Names Lore; initialize." },
+  { "query": "Resume the player refactor.", "should_trigger": true, "note": "No mention of Lore; the repository has .lore/player-refactor/." },
+  { "query": "Continue the project about migrating our router.", "should_trigger": true, "note": "No mention of Lore; semantic reference to an existing project." },
+  { "query": "Where did we leave off with authentication?", "should_trigger": true, "note": "No mention of Lore; asks for the state of ongoing work in a repository with a workspace." },
+  { "query": "What's blocking the CDN migration?", "should_trigger": true, "note": "No mention of Lore; blocker report on an existing project." },
+  { "query": "Checkpoint this project before we stop.", "should_trigger": true, "note": "Checkpoint during work on a Lore project." },
+  { "query": "Create a Lore project for what we've been discussing.", "should_trigger": true, "note": "Create from conversation context." },
+  { "query": "Archive the completed migration.", "should_trigger": true, "note": "Archive; the repository has a workspace." },
+  { "query": "Save our progress so another agent can pick this up tomorrow. Put it in .lore.", "should_trigger": true, "note": "References the workspace directory." },
+  { "query": "Adopt the project notes in notes/billing-export into Lore.", "should_trigger": true, "note": "Adoption from a directory in the repository." },
+  { "query": "I keep a plan and task list for the API redesign in ~/notes/api-redesign. Bring that into Lore here.", "should_trigger": true, "note": "Adoption from a path outside the repository." },
+  { "query": "Read .lore/player-refactor/START_HERE.md and continue the project.", "should_trigger": true, "note": "Direct reference to a workspace. Works without the skill too; activation is helpful, not required." },
+
+  { "query": "Fix the failing test in src/checkout/priceCache.test.ts.", "should_trigger": false, "note": "Ordinary coding task." },
+  { "query": "Give me a quick plan for adding a dark mode toggle.", "should_trigger": false, "note": "One-off plan; no request for persistence." },
+  { "query": "Make a to-do list for cleaning up this module.", "should_trigger": false, "note": "Generic to-do list." },
+  { "query": "Refactor the Player class to use async/await.", "should_trigger": false, "note": "A refactor, but a single task, not a request to manage a project workspace." },
+  { "query": "Explain how the price cache works.", "should_trigger": false, "note": "Code explanation." },
+  { "query": "Summarize what changed in the last five commits.", "should_trigger": false, "note": "Git history question." },
+  { "query": "Write a migration script to add a created_at column to the users table.", "should_trigger": false, "note": "Contains 'migration' but is a single coding task." },
+  { "query": "What's the lore behind the name of this package?", "should_trigger": false, "note": "The word 'lore' in its ordinary sense." },
+  { "query": "Create a GitHub issue to track the flaky upload test.", "should_trigger": false, "note": "Issue tracking, not a project workspace." },
+  { "query": "Remember that I prefer tabs over spaces.", "should_trigger": false, "note": "Agent memory or preference, not project state." },
+  { "query": "Resume the download that failed halfway through.", "should_trigger": false, "note": "'Resume' in an unrelated sense." }
+]
