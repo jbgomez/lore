@@ -16,6 +16,11 @@ repository, as Markdown files that both people and agents can read and edit.
 There is no service, no database, no runtime, and no dependency on any
 particular agent. The filesystem remembers what the agent does not.
 
+A Lore workspace is a living description of where a project stands, not a
+diary of the work done on it. It remembers what the next agent needs to know —
+not everything the previous agent did — and it is meant to get more useful as
+a project progresses, not merely larger.
+
 > **Status:** version 0.1.0. An initial release of an evolving protocol. This
 > repository is currently private and unlicensed; see [License](#license).
 
@@ -43,9 +48,10 @@ my-application/
 │   │   ├── START_HERE.md          entry point: orientation, instructions, map
 │   │   ├── PLAN.md                intent: goals, scope, approach, milestones
 │   │   ├── TODO.md                execution state: done, not done, next
-│   │   ├── HANDOFF.md             optional: notes from the last session
-│   │   ├── DECISIONS.md           optional: decisions and why
-│   │   └── milestones/ …          whatever else the project needs
+│   │   ├── HANDOFF.md             optional: rolling note for the next session
+│   │   ├── DECISIONS.md           optional: decisions still in force, and why
+│   │   ├── tmp/                   optional: temporary working files
+│   │   └── milestones/ …          supporting documents the project still needs
 │   ├── checkout-performance/      another, independent project
 │   └── archive/                   shelved projects
 ├── src/
@@ -88,9 +94,10 @@ tradeoffs.
 Checkpoint this project before we stop.
 ```
 
-The tracker is reconciled with what actually happened, and a handoff note
-records what is in flight, what was verified, and what state the repository is
-in.
+The tracker is reconciled with what actually happened, and the handoff note
+is rewritten to say what is in flight, what is still unverified, and what
+state the repository is in. It replaces the previous handoff; it does not add
+to it.
 
 **4. End the session.** Close the terminal. Nothing depends on it.
 
@@ -136,12 +143,50 @@ Lore has three layers, and only the first is essential.
 | `START_HERE.md` | Orientation, how to work in the workspace, project-specific instructions, and a map of everything else. Begins with a title and a short summary, which is how projects are found. |
 | `PLAN.md` | Intent: goals, non-goals, constraints, approach, milestones, and acceptance criteria. No completion tracking. |
 | `TODO.md` | Execution state: milestones and tasks as Markdown checkboxes, blockers, and the next action. A checked box means done *and verified*. |
-| `HANDOFF.md` *(optional)* | The latest checkpoint: what is in flight, what was discovered, what was and was not verified, what state the repository is in. Replaced each time, never appended. |
-| `DECISIONS.md` *(optional)* | Consequential decisions and their rationale. |
+| `HANDOFF.md` *(optional)* | The rolling checkpoint: what is unfinished, what is unresolved or unverified, what state the repository is in, and which temporary files to consult. Rewritten each time, never appended; deleted when there is nothing to hand off. |
+| `DECISIONS.md` *(optional)* | The decisions still in force whose reasons cannot be read off the code. Terse; superseded entries are rewritten or removed. |
+| `tmp/` *(optional)* | Temporary working files, each listed in `HANDOFF.md` with its purpose and when to discard it. |
 
 Each concern has one home, so documents do not drift apart. When they disagree
 with reality anyway, the rule is: trust the repository first, `TODO.md` second,
 `HANDOFF.md` third — and fix the documents.
+
+### What a workspace keeps, and what it does not
+
+Left alone, agents append: a progress report after each task, a summary after
+each session, every finished subtask kept forever. A workspace maintained that
+way gets worse as it grows, because the next reader has to dig through what
+used to matter. Lore treats this as a design problem, not a cleanup chore.
+
+Everything in a workspace is one of three kinds, each maintained differently:
+
+| Kind | Examples | How it is maintained |
+|---|---|---|
+| **Current state** | goals, scope, approach, milestones, open tasks, blockers | Revised in place. When something changes, the text changes; the old version is not kept beside it. |
+| **Durable knowledge** | decisions that constrain later work, non-obvious discoveries, rejected approaches worth not retrying | Kept while it is still useful, as a concise synthesis; trimmed when it stops mattering. |
+| **Temporary context** | work in flight, open hypotheses, debugging notes, intermediate results | Captured when unfinished work needs it, used, then promoted to durable knowledge or deleted. |
+
+Three rules follow:
+
+- **Git is the implementation history.** Agents do not write prose about
+  committed changes — no changelogs, lists of files touched, or step-by-step
+  accounts. A checked box is the record. What gets written down is what the
+  code and its history cannot show: why, what was ruled out, what is
+  uncommitted or unverified, and facts from outside the repository.
+- **Temporary things are marked as temporary.** Working files go in a
+  project's `tmp/` directory and are listed in `HANDOFF.md` with what they are
+  for and a checkable condition for discarding them. Whoever inherits them
+  decides their fate at the next checkpoint: still needed, worth promoting, or
+  done. Nothing becomes permanent just because nobody looked at it again.
+- **Cleanup must not lose anything that matters.** Workspaces are normally
+  untracked, so deletion is permanent. Agents write a synthesis before
+  deleting its source, and do not remove your own notes, unresolved work, or
+  anything another document still depends on.
+
+This upkeep happens as part of ordinary work — on resume, at a checkpoint,
+when a milestone or the project completes — not as a separate chore, and never
+during a read-only question. The aim is relevance and density, not brevity:
+a complex project is entitled to detailed documents that get used.
 
 ### Design principles
 
@@ -155,6 +200,8 @@ with reality anyway, the rule is: trust the repository first, `TODO.md` second,
 - **Methodology independence.** Lore says where a plan lives, not what kind of
   plan to write. It works for migrations, investigations, refactors, and
   debugging alike.
+- **Current, not chronological.** Documents are revised, not appended to. A
+  workspace can get smaller as a project progresses.
 - **Minimalism.** Upkeep must stay small next to the real work.
 - **The workspace belongs to you.** Edit it by hand whenever you like.
 
@@ -323,6 +370,7 @@ identifier, its path, or any knowledge of its internal layout.
 | "What's blocking the CDN migration?" | The recorded blockers and what would clear them. |
 | "Resume the player refactor." | The agent recovers context, reconciles it with the repository, orients you briefly, and continues with the next action. |
 | "Checkpoint this project before we stop." | The tracker is brought up to date and a handoff is written. |
+| "Review this Lore project and consolidate stale or redundant context." | Duplicates are merged, superseded text rewritten, finished work collapsed, spent temporary files removed — without changing scope or losing anything still needed. The agent reports what it removed and what it kept. |
 | "Archive the completed migration." | The project directory moves to `.lore/archive/`, intact. |
 | "Restore the archived router migration." | It moves back. |
 
@@ -415,6 +463,8 @@ Lore has no telemetry, no synchronization, and no network access of its own.
   agents.
 - Not a conversation-history or memory system. It stores conclusions, not
   transcripts.
+- Not a changelog or an activity log. Git already records what was
+  implemented; Lore records what Git cannot.
 - Not a development methodology. It does not require specifications, phases,
   or reviews.
 - Not a CLI, an application, or a service. Version 0.1 is a protocol and a
@@ -432,6 +482,10 @@ Lore has no telemetry, no synchronization, and no network access of its own.
 - **Quality depends on the agent.** Lore is instructions. A capable agent
   follows them well; nothing enforces them. The safeguard is reconciliation
   against the repository on resume.
+- **Deletion is permanent.** A private workspace is not in version control,
+  so what an agent removes while keeping it current cannot be recovered. The
+  skill's removal rules are conservative for that reason, but they are rules,
+  not a safety net. Back up a workspace you could not afford to lose.
 - **Workspaces do not travel.** Each clone and each Git worktree has its own
   `.lore/`. Nothing synchronizes them.
 - **No validation tool for workspaces.** There is no `lore validate` yet.

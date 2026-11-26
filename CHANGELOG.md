@@ -22,6 +22,13 @@ Initial release. Implements protocol version 0.1.
   names — in the repository, in another repository, or outside any — in any
   shape, with explicit rules for moving versus copying and for tracked
   sources.
+- **Information lifecycle** as a foundation of the protocol: a workspace
+  describes the project as it stands rather than recording the work done on
+  it. Current state is revised in place, durable knowledge is kept only while
+  useful, and temporary context — `HANDOFF.md` plus working files in `tmp/`,
+  each listed in the handoff with a discard condition — is captured, consumed,
+  then promoted or discarded. Git is treated as the implementation history. A
+  Consolidate operation and rules for safe removal are defined.
 - **Templates** for `START_HERE.md`, `PLAN.md`, `TODO.md`, `HANDOFF.md`, and
   `DECISIONS.md`.
 - **Example workspace** (`examples/router-migration/`): a mid-project React
