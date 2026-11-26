@@ -13,9 +13,12 @@
 #                                  excluded through info/exclude
 #   notes/billing-export/          existing project notes, untracked and
 #                                  excluded, already shaped like a workspace
+#   notes/reporting-rewrite/       an old project folder, untracked and
+#                                  excluded, kept under its own conventions
+#                                  and full of history
 #   docs/projects/image-pipeline/  existing project notes, tracked in Git, in
 #                                  a loose shape with no core documents
-# The last two are sources for adoption scenarios. Their locations are
+# The last three are sources for adoption scenarios. Their locations are
 # arbitrary; a third source, outside the repository, is set up by hand as
 # described in scenarios.md.
 #
@@ -65,6 +68,7 @@ if [ "$empty" -eq 0 ]; then
   cp -R "$fixtures/lore/." "$dest/.lore/"
   cp -R "$repo_root/examples/router-migration" "$dest/.lore/router-migration"
   cp -R "$fixtures/existing/billing-export" "$dest/notes/billing-export"
+  cp -R "$fixtures/existing/reporting-rewrite" "$dest/notes/reporting-rewrite"
 
   exclude_file="$(git -C "$dest" rev-parse --git-path info/exclude)"
   case "$exclude_file" in

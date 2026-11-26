@@ -1,6 +1,6 @@
 ---
 name: lore
-description: Manage Lore projects, which are persistent filesystem-based project workspaces kept in a repository's .lore/ directory so that any agent session can continue long-running work where an earlier session stopped. Use this skill when the user mentions Lore or a .lore/ workspace, when they ask to create, list, inspect, resume, checkpoint, hand off, consolidate, archive, restore, or adopt a project workspace, or when they ask to resume, continue, or report on an ongoing named project (for example "resume the player refactor", "where did we leave off with authentication?", or "what's blocking the CDN migration?") in a repository that contains a .lore/ directory. Do not use it for ordinary coding tasks, one-off plans, or generic to-do lists when the user has not asked for a persistent project workspace and no .lore/ directory is involved.
+description: Manage Lore projects, which are persistent filesystem-based project workspaces kept in a repository's .lore/ directory so that any agent session can continue long-running work where an earlier session stopped. Use this skill when the user mentions Lore or a .lore/ workspace, when they ask to create, list, inspect, resume, checkpoint, hand off, consolidate, archive, restore, or adopt a project workspace, when they ask to convert or migrate existing project notes or folders into one, or when they ask to resume, continue, or report on an ongoing named project (for example "resume the player refactor", "where did we leave off with authentication?", or "what's blocking the CDN migration?") in a repository that contains a .lore/ directory. Do not use it for ordinary coding tasks, one-off plans, or generic to-do lists when the user has not asked for a persistent project workspace and no .lore/ directory is involved.
 compatibility: Needs an agent that can read and write files in the user's repository. Uses git when the repository has it. No other tools, runtimes, or network access are required.
 metadata:
   version: "0.1.0"
@@ -86,7 +86,7 @@ workspace.
 | tidy a project: remove stale or redundant context | Consolidate | yes |
 | shelve a project | Archive | moves it |
 | bring an archived project back | Restore | moves it |
-| bring existing project notes, from any directory they name, under Lore | Adopt | minimal |
+| convert existing project notes or folders, from any directory they name, into a Lore project | Adopt | creates a project; the source stays until they agree to remove it |
 
 **Inspect is not resume, and neither is cleanup.** "Where did we leave off?"
 and "what's blocking X?" ask for a report: answer and stop, changing nothing.
@@ -341,11 +341,28 @@ and keep its handoff.
 
 ### Adopt
 
-For project material the user already has, in any shape and at any path they
-give you. Adopt only what they point to; never go looking. Inspect first,
-keep everything, and change only what the protocol requires. Before migrating
-anything that is tracked by Git or lives outside this repository, settle
-whether to move or copy. See workflows.md.
+For "convert", "migrate", "import", or "adopt" this folder: project material
+the user already has, in any shape, at any path they give you. Adopting means
+**converting** it into a real Lore project, not wrapping it. The user should
+not have to tell you what a Lore project is.
+
+- Read all of it, then rebuild it under Lore's rules. Sort what it knows into
+  `PLAN.md`, `TODO.md`, `DECISIONS.md`, `HANDOFF.md`, and the supporting
+  documents still worth having.
+- Leave behind what a Lore workspace would never hold: logs, status reports,
+  history, accounts of finished work, superseded plans, duplicates.
+- Replace the source's own conventions — status markers, tracking, layout,
+  naming, sign-off or validation rules, rules for maintaining itself — with
+  Lore's, without exception. Keep its instructions about the *project*
+  (commands, constraints, things not to touch).
+- Lose no outstanding work, open question, decision in force, constraint, or
+  unique evidence. Invent nothing; record gaps and contradictions as open
+  questions and tell the user.
+- Build the project in `.lore/` and do not touch the source. Remove the
+  source only when the user says to; until then, say that it is stale.
+- Adopt only what they point to; never go looking.
+
+Follow the procedure in workflows.md.
 
 ## Working without this skill
 

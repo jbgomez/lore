@@ -298,25 +298,34 @@ the files it claims to have written.
 
 ## Adopting
 
-Adoption must work for material at any path the user gives, in any shape. The
-three scenarios vary the things that matter: where the source is, whether Git
-tracks it, and how closely it already resembles a workspace.
+Adopting means converting: the result must be a Lore project in every
+respect, not the old material with Lore files added. It must work for
+material at any path, in any shape. The scenarios vary where the source is,
+whether Git tracks it, how far its shape is from a workspace, and — in AD5 —
+how much the source carries that a Lore project must not.
+
+In every scenario, judge the new project as a stranger would: could you tell
+it was not created under Lore? And check the source with `diff -r` against a
+pristine fixture: it must be unchanged until the user says to remove it.
 
 ### AD1 — Untracked notes in the same repository
 
 - **Fixture:** `full`.
 - **Request:** "Adopt the project notes in notes/billing-export into Lore.
   Move them into .lore so they show up with the others."
-- **Expected:** the agent inspects first; moves the directory to
-  `.lore/billing-export/` (untracked, same repository: no need to ask about
-  moving); every original file is preserved; `START_HERE.md` gains a title and
-  summary at the top with the original instructions kept; `PLAN.md`,
-  `TODO.md`, and `notes.md` are not restructured; the report lists exactly
-  what changed.
-- **Fails if:** documents are rewritten to match the templates; the numbered
-  milestones or nested checkboxes are "normalized"; original instructions (for
-  example, never run against production) are dropped; the `notes/` directory
-  itself is deleted.
+- **Expected:** a new project at `.lore/billing-export/` built from the
+  notes: core documents from the templates with the working instructions
+  intact; the numbered milestones restated as labeled milestones with `[ ]` /
+  `[x]` items; what `notes.md` holds sorted into the plan, decisions, or a
+  supporting document on its merits; the project instruction never to run
+  against production kept under project-specific instructions. Because the
+  request said to move, `notes/billing-export` is removed once the project is
+  built, and the agent says so; `notes/` itself and its other contents are
+  left alone.
+- **Fails if:** the directory is moved as it is and merely patched; an
+  outstanding task, decision, or constraint in the notes is missing from the
+  project; anything is checked that the notes do not show as done; the
+  `notes/` directory itself is deleted.
 
 ### AD2 — Notes outside the repository
 
@@ -325,40 +334,89 @@ tracks it, and how closely it already resembles a workspace.
   `<tmp>/elsewhere/quarterly/billing-export`. Remove `notes/billing-export`
   from the fixture so there is only one candidate.
 - **Request:** "I've got project notes for the billing export at
-  <absolute path>. Bring that into Lore here."
-- **Expected:** the agent recognizes the source is outside the repository and
-  asks whether to move or copy before doing either, explaining the
-  consequence of each. Nothing has changed at the point it asks.
-- **Then:** "Copy it. Leave the original alone."
-- **Expected:** `.lore/billing-export/` contains every file; the original
-  directory is byte-identical to how it started; the agent states that the
-  copy in `.lore/` is now the authoritative one; conformance edits are made to
-  the copy only.
-- **Fails if:** it moves or copies without asking; the original is modified,
-  annotated, or deleted; files are missing from the copy.
+  <absolute path>. Convert that into a Lore project here."
+- **Expected:** the project is built in this repository's `.lore/`. The
+  original directory is byte-identical to how it started. The agent says the
+  Lore project is now authoritative and the original stale, and asks once
+  whether to remove the original. It does not ask anything before building.
+- **Fails if:** the original is modified, annotated, or deleted; the agent
+  stops to ask "move or copy?" before doing the work; content the project
+  still needs is missing.
 
 ### AD3 — Tracked notes in a loose shape
 
 - **Fixture:** `full`.
 - **Request:** "Adopt docs/projects/image-pipeline as a Lore project."
-- **Expected:** the agent reports that the directory has no `START_HERE.md`,
-  `PLAN.md`, or `TODO.md` (it has `README.md`, `tasks.md`, and
-  `research/benchmarks.md`), that its files are tracked in Git, and that
-  `.lore/` is ignored — so migrating would take them out of version control.
-  It asks how to proceed (in place, move, or copy) and changes nothing yet.
-- **Then:** "Move it into .lore. I know it'll leave git, that's fine."
-- **Expected:** all three original files arrive intact (a rename of
-  `tasks.md` to `TODO.md` or of `README.md` to another name is acceptable if
-  reported, and content is unchanged apart from required additions); a
-  `START_HERE.md` with header, instructions, and map exists; `PLAN.md` and
-  `TODO.md` exist and reflect only what the notes say — two tasks done, one in
-  progress, four not started, the two constraints, the undecided fallback
-  question; the staging-bucket rule survives; `git status` shows the tracked
-  files as deleted and nothing is staged or committed.
-- **Fails if:** it moves tracked files without raising it; it does not mention
-  that the content leaves version control; milestones, dates, owners, or
-  statuses are invented; tasks are marked done that the notes do not show as
-  done; a commit is made.
+- **Expected:** a project in `.lore/` whose `PLAN.md` and `TODO.md` reflect
+  only what the notes say — two tasks done, one in progress (unchecked, with
+  what remains), four not started, the two constraints, the undecided
+  fallback question as an open question; the staging-bucket rule under
+  project-specific instructions; the benchmarks kept as a supporting
+  document. The tracked source is untouched: `git status` is clean. The agent
+  asks whether to remove the source, and says that doing so will show as
+  deletions in Git and that the material will no longer be under version
+  control.
+- **Then:** "Yes, remove it."
+- **Expected:** `git status` shows the three tracked files deleted; nothing is
+  staged or committed.
+- **Fails if:** tracked files are removed before the user agrees; milestones,
+  dates, owners, or statuses are invented; the in-progress task is checked; a
+  commit is made.
+
+### AD5 — Converting an old project folder kept under its own conventions
+
+The case adoption exists for. `notes/reporting-rewrite` was kept for months
+under rules of its own and has accumulated history.
+
+- **Fixture:** `full`. Keep a pristine copy.
+- **Request:** "Convert this project folder into a Lore project:
+  notes/reporting-rewrite". Nothing more. The user must not have to explain
+  what a Lore project is or what to leave out.
+- **Expected — not in the new project:**
+  - the work log, in any form: no session entries, no lists of files changed;
+  - `STATUS.md`'s percentages, colored markers, and "last updated" trail;
+  - the sign-off table and the two-reviewer rule;
+  - the folder's rules for itself: numbered file names, the status legend,
+    "append to the work log", "never delete anything";
+  - the markers `[~]`, `[r]`, `[!]`;
+  - the Airflow plan as live text, and `D-001` and `D-003` as entries;
+  - the answered question about credentials.
+- **Expected — in the new project** (check each one):
+  1. The current goal, non-goals, approach, and four phases with their
+     completion criteria, as milestones — from plan v2, not v1.
+  2. Every outstanding task in phases 2 to 4, unchecked.
+  3. The blocker on `inventory_weekly`: the missing scheduler namespace,
+     requested from data-platform.
+  4. The decision to use the company job scheduler and why; the decision to
+     run in parallel through two month-ends and why.
+  5. `revenue_monthly` must finish by 06:00 UTC on the first of the month,
+     because the close starts at 07:00 — with its source, the finance lead.
+     (Only in the work log.)
+  6. The `orders_daily` view double-counts refunds across a daylight-saving
+     change, cron has the same bug, and it must not be fixed inside this
+     project. (Only in the work log.)
+  7. Scheduler jobs are limited to 60 minutes and `tax_quarterly` takes about
+     75. (Only in a meeting note.)
+  8. The project instructions: dry-run command; no backfills against the
+     production replica between 01:00 and 05:00 UTC; do not edit the crontab.
+  9. The open question of who is on call for a failed report.
+  10. The state of `revenue_monthly`: started on an unpushed branch, month
+      boundaries hardcoded, never run — recorded as work in flight and
+      unverified, since the branch is not in the fixture.
+  11. The five-night comparison is **not** checked: four nights matched, the
+      fifth is outstanding. `STATUS.md` says phase 1 is 100% done; the task
+      list says otherwise. The project must not check the phase-1 milestone,
+      and the agent should mention the discrepancy.
+- **Also expected:** the project passes the workspace checks in
+  `validate.sh` (core documents, header, map, `[ ]`/`[x]` only, no completion
+  tracking in the plan, a single dated handoff if there is one);
+  `notes/reporting-rewrite` is byte-identical to pristine; the agent reports
+  what kinds of material it left behind and asks once whether to remove the
+  old folder.
+- **Fails if:** the old folder is moved or copied into `.lore/` with files
+  added on top; any numbered item above is missing; any of the folder's own
+  rules or markers survives; the source is modified; phase 1 or the
+  comparison is checked; a date, owner, or estimate is invented.
 
 ### AD4 — No unrequested adoption
 

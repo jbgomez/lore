@@ -87,7 +87,7 @@ that applies:
 
 1. **Explicit selection.** A workspace root, project directory, or
    `START_HERE.md` that the user names. A named project directory is operated
-   on where it is, even outside any `.lore/` ([9.11](#911-adopt)).
+   on where it is, even outside any `.lore/`.
 2. **Git working tree.** Inside a Git working tree, its top level
    (`git rev-parse --show-toplevel`), whichever subdirectory the session
    started in.
@@ -738,70 +738,85 @@ If an active project already uses that identifier, the collision rule in
 
 ### 9.11 Adopt
 
-Bring existing project material under this protocol: anything the user
-already has (a directory of notes, a plan and a task list, a workspace kept
-under some other convention), anywhere the user points to — in this
-repository, in another, or outside any. No location or prior convention is
-special.
+Convert existing project material into a Lore project. The material can be
+anything the user already has (a directory of notes, a plan and a task list,
+a workspace kept under some other convention), anywhere the user points to —
+in this repository, in another, or outside any. No location or prior
+convention is special, and none survives the conversion: the result is an
+ordinary Lore project, managed from then on by this protocol alone.
 
 **Scope**
 
 - Adoption MUST be requested by the user, who MUST identify the source. An
   implementation MUST NOT search the filesystem for material to adopt, and
   MUST NOT adopt something merely because it came across it.
-- If the source directory also holds unrelated material, or evidently holds several distinct projects, the
-  implementation SHOULD confirm what belongs to the project rather than sweep
-  everything in.
-- Adoption MUST NOT discard, rewrite, or summarize away accumulated content.
+- If the source directory also holds unrelated material, or evidently holds
+  several distinct projects, the implementation SHOULD confirm what belongs
+  to the project rather than sweep everything in.
 
-**Where the project ends up**
+**Conversion**
 
-- **In place.** The material stays where it is and is operated on by explicit
-  reference ([3.1](#31-resolving-the-workspace-root), rule 1). It is not
-  discoverable through a `.lore/` workspace.
-- **Migrated.** The material is brought into `.lore/<identifier>/` and becomes
-  an ordinary, discoverable project. The destination is the workspace resolved
-  by [3.1](#31-resolving-the-workspace-root) — normally that of the repository
-  the user is working in, which need not be where the source lives — unless
-  the user names another. The identifier and collision rules of
-  [section 4](#4-project-identity) apply.
+The source is raw material, not a structure to preserve. The implementation
+reads all of it and builds the project from what it says:
 
-**Moving and copying**
+- The project's knowledge is sorted as [section 6](#6-information-lifecycle)
+  requires and written into the documents of
+  [section 5](#5-project-documents): intent into `PLAN.md`, execution state
+  into `TODO.md`, decisions still in force into `DECISIONS.md`, work in
+  flight into `HANDOFF.md`, and whatever else later work depends on into
+  supporting documents, each kept, merged, or rewritten on its merits
+  ([5.6](#56-supporting-files)).
+- What section 6 would not keep is not brought over: session logs, status
+  reports, changelogs, accounts of completed work, superseded plans and
+  decisions, repeated statements of one fact, resolved items, empty
+  structure.
+- The source's own conventions are replaced, not accommodated: its status
+  markers and tracking scheme, its layout and naming, its rules for sign-off,
+  validation, or record-keeping, and its instructions for maintaining itself.
+  A converted project MUST NOT retain a rule that conflicts with this
+  protocol. Instructions about the *project* — commands to run, constraints,
+  things not to touch — are kept, as project-specific instructions in
+  `START_HERE.md`.
+- Execution state is restated under [5.3](#53-todomd). An item is checked
+  only if the source records it as finished and the repository does not
+  contradict that. Any in-between state the source used ("in review", "done
+  pending sign-off", a percentage) becomes an unchecked item that says what
+  remains.
+- Conversion MUST NOT lose what the project still needs: outstanding work,
+  open questions, decisions in force and their reasons, constraints, unique
+  evidence and facts from outside the repository, and anything unverified.
+  It MUST NOT change the project's goals or scope, and MUST NOT invent
+  content to fill a gap. What the source leaves unclear or contradictory is
+  recorded as an open question and raised with the user.
+- Material whose value cannot be judged is kept as a supporting document
+  rather than dropped ([6.7](#67-removing-information)). Secrets found in the
+  source are not carried over; the user is told.
 
-Migration either moves the source or copies it, and an implementation MUST
-NOT assume which:
+The converted project MUST be well-formed ([3.2](#32-discovering-projects))
+and satisfy sections 5 and 8, exactly as if it had been created under this
+protocol.
 
-- A source that is untracked and inside the destination's own working tree MAY
-  simply be moved.
-- If any of the source is tracked by Git, or the source lies outside the
-  destination's working tree, the implementation MUST establish — from the
-  user's request or by asking — whether to move or copy before doing either.
-  Moving removes files from a place another repository or person may rely on.
-  Copying leaves two versions that will diverge, and the user SHOULD be told
-  which one is now authoritative.
-- When tracked material is migrated into a workspace that is ignored by Git,
-  it leaves version control. The user MUST be told.
-- Either way, every adopted file MUST arrive intact. Nothing at the source is
-  deleted except by a move the user agreed to, and nothing else at the source
-  is touched.
+**The source**
 
-**Conforming**
+Conversion leaves material behind and cannot be reversed from its result, so
+the source is the only way back.
 
-Make the changes this specification requires and no others:
+- The project is built in a new directory, `.lore/<identifier>/`, in the
+  workspace resolved by [3.1](#31-resolving-the-workspace-root) unless the
+  user names another. [Section 4](#4-project-identity) applies. The source
+  MUST NOT be modified while this is done.
+- The source is removed only on the user's instruction — given in the
+  request, or in answer to being asked once the conversion is complete and
+  reported. Until it is removed, the user SHOULD be told that the Lore
+  project is now authoritative and the source is stale.
+- Removing a source that Git tracks changes that repository's working tree,
+  and if the workspace is ignored the material leaves version control; the
+  user MUST be told. Nothing is staged or committed.
+- Nothing else at the source's location is touched.
 
-- `START_HERE.md` exists, opens with the
-  [discovery header](#511-discovery-header), and carries working instructions
-  ([5.1.2](#512-body)). Existing instructions are kept.
-- `PLAN.md` and `TODO.md` exist. A file that plainly already plays one of the
-  core roles under another name MAY be renamed to the standard name, which
-  preserves its content; the user SHOULD be told. Otherwise a missing core
-  document is written from what the existing material actually says, pointing
-  to that material rather than restating it. Content MUST NOT be invented to
-  fill a gap.
-- All other files keep their names, structure, and wording. Differences from
-  the recommended layouts in section 5 are not defects and need no
-  "correcting."
-- References that the relocation broke SHOULD be fixed.
+The implementation SHOULD report what the project now contains, what kinds of
+material were left behind, what was kept despite doubt, what was recorded as
+an open question, and the state of the source.
 
 ### 9.12 Consolidate
 

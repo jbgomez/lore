@@ -429,36 +429,41 @@ to implement it.
 
 ### Adopting existing project material
 
-If you already keep notes for a project somewhere — a plan and a task list in
-a docs folder, a working directory in another repository, a folder of notes in
-your home directory — you do not have to start over. Tell the agent where it
-is:
+If you already keep a project somewhere — a plan and a task list in a docs
+folder, a working directory kept under some convention of its own, a folder of
+notes that many people have added to over months — you do not have to start
+over, and you do not have to explain to the agent what a Lore project is.
+Point at it:
 
 ```text
-Adopt the project notes in docs/wip/billing-export into Lore.
+Convert this project folder into a Lore project: docs/wip/billing-export
 ```
 
 ```text
-I keep notes for the API redesign in ~/notes/api-redesign. Copy them into
-Lore here and leave the originals alone.
+Migrate my notes for the API redesign in ~/notes/api-redesign into Lore here.
 ```
 
-Any location works, and any shape: Lore does not assume a prior convention.
-The agent inspects what is there and tells you what adopting it would change.
-The material can stay where it is (it is then used by pointing an agent at its
-entry point) or be brought into `.lore/` so that it is discoverable.
+Any location works, and any shape. Adopting means converting, not wrapping:
 
-Adoption is conservative:
-
-- It happens only when you ask, and only for the path you name. The agent does
-  not search for things to adopt.
-- Nothing is rewritten. The agent adds what the protocol requires — a title
-  and summary at the top of the entry point, and any core document that is
-  missing, written from what your notes already say — and leaves the rest
-  exactly as you wrote it.
-- If the source is tracked by Git or lives outside the current repository, the
-  agent settles with you whether to move or copy before doing either, and
-  tells you if tracked files would end up in an ignored workspace.
+- **The result is a real Lore project.** The agent reads everything, then
+  rebuilds it: current intent in the plan, state in the tracker under Lore's
+  meaning of "done", decisions still in force, work in flight in a handoff,
+  and the supporting material later work still depends on.
+- **What a Lore workspace would not hold is left behind:** work logs, status
+  reports, history, superseded plans, duplicates.
+- **The old folder's own conventions are dropped,** not accommodated — its
+  status markers, tracking scheme, naming, sign-off or validation rules.
+  Instructions about the project itself (commands, constraints, things not to
+  touch) are kept.
+- **Nothing the project still needs is lost.** Outstanding work, open
+  questions, decisions and their reasons, and facts that exist in only one
+  place are carried over. Gaps and contradictions are raised with you, not
+  papered over.
+- **Your original is not touched.** The project is built in `.lore/`, and the
+  old folder stays exactly as it was until you say to remove it. Conversion
+  leaves material behind on purpose, so the original is your way back.
+- It happens only when you ask, and only for the path you name. The agent
+  does not search for things to adopt.
 
 ## Git and privacy
 
