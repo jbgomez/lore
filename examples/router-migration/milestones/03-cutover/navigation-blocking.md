@@ -1,7 +1,7 @@
 # Navigation blocking with `useBlocker`
 
-Notes for replacing v5's `<Prompt>` in checkout. Written during M3 while
-converting `AddressForm.tsx`, which is the reference implementation.
+What anyone touching the checkout unsaved-changes guard needs to know about
+`useBlocker`. `AddressForm.tsx` is the reference implementation.
 
 ## How `useBlocker` behaves
 
@@ -51,8 +51,3 @@ shared by both forms.
   comparison above.
 - **Payment-provider redirects** leave the origin, so the blocker never sees
   them. That matches the old `<Prompt>` behavior and is intended.
-
-## Not done yet
-
-- The `beforeunload` guard for tab close and reload, in both forms.
-- The payment form (see `TODO.md` and `HANDOFF.md`).

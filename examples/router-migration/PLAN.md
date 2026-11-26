@@ -38,8 +38,8 @@ daily.
 
 - React 18.3 and Node 20 are already in place, which satisfies v7's minimums.
 - Route trees are owned by different teams (see
-  `milestones/01-inventory/findings.md`); each tree's owners review its
-  conversion.
+  `milestones/01-inventory/findings.md`); each tree's owners review changes
+  to it.
 - `packages/analytics/` is owned by the Growth team and currently depends on
   the shared `history` object for page-view tracking.
 - No release may ship without the checkout unsaved-changes guard.

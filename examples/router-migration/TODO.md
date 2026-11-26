@@ -4,6 +4,7 @@
 
 - [x] M1: Inventory routing usage
 - [x] M2: Convert all route trees to v6 APIs under the compatibility package
+  - `<Prompt>` in checkout is the one v5 API deliberately left for M3 (D2).
 - [ ] M3: Cut over to v6 with a data router
 - [ ] M4: Enable v7 future flags
 - [ ] M5: Upgrade to v7 and clean up
@@ -35,5 +36,5 @@ All work is on the `router-v6-cutover` branch.
 
 Finish the payment form's `useBlocker` conversion in
 `apps/storefront/src/checkout/PaymentForm.tsx`, following the pattern in
-`milestones/03-cutover/navigation-blocking.md`. Two end-to-end tests are
-currently failing there; `HANDOFF.md` says which and why.
+`milestones/03-cutover/navigation-blocking.md`. `HANDOFF.md` says where the
+half-finished change stands.

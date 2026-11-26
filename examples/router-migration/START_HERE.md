@@ -28,10 +28,10 @@ special tool to use it — read and edit the files directly.
 2. Read the parts of `PLAN.md` that bear on the current work. It is the
    authoritative statement of goals, scope, approach, milestones, and
    acceptance criteria.
-3. If `HANDOFF.md` exists, read it. It holds notes from the most recent
-   session. It is a snapshot and may be out of date: if it disagrees with
-   `TODO.md` or with what is actually in the repository, trust the repository
-   first and `TODO.md` second.
+3. If `HANDOFF.md` exists, read it, along with any files in `tmp/` it points
+   to. It is the previous session's note to you. It is a snapshot and may be
+   out of date: if it disagrees with `TODO.md` or with what is actually in the
+   repository, trust the repository first and `TODO.md` second.
 4. Open the other documents listed under "Map" only when the task calls for
    them.
 5. Check the real state of the repository before changing anything, and
@@ -40,16 +40,39 @@ special tool to use it — read and edit the files directly.
 **While you work:**
 
 - Keep `TODO.md` accurate. Check an item only when the work is finished and
-  verified — not when it is started or merely intended.
-- Record blockers in `TODO.md`. Write lasting findings and decisions into
-  files here, and add any new document to the map below.
+  verified — not when it is started or merely intended. Record blockers
+  there, and delete them when they clear.
 - Do not change the project's goals or scope in `PLAN.md` without the user's
   agreement.
 - Do not write secrets or credentials into this workspace.
 
-**Before you stop:** bring `TODO.md` up to date, make its "Next action"
-specific, and replace `HANDOFF.md` with a current note if the next session
-will need context these files do not otherwise hold.
+**Keep this workspace current, not historical.** It holds what the next
+session needs to know, not a record of what past sessions did.
+
+- Revise documents in place. When something changes or an open question is
+  settled, change the text that states it; do not append updates, session
+  logs, or progress reports.
+- Do not describe code changes here. The repository's history already has
+  them. Write down only what it cannot show: why, what was ruled out, what is
+  uncommitted or unverified, and facts from outside the repository.
+- Add a document only when later work will use it, and list it in the map.
+  When a milestone is finished, collapse its subtasks in `TODO.md` and trim
+  notes that only served it.
+- `HANDOFF.md` is a rolling note, rewritten at each checkpoint — never
+  appended to — and deleted when there is nothing to hand off.
+- Temporary working files — notes, drafts, throwaway scripts and their
+  output — go in `tmp/` here, not in the repository's source tree. List each
+  in `HANDOFF.md` with what it is for and when it can be discarded. When one
+  has served its purpose, move anything of lasting value into a durable
+  document, then delete it.
+- These files are normally not under version control, so deletion is
+  permanent. Never delete what the user wrote, unfinished or unverified work,
+  or anything another document still relies on, just to tidy up.
+
+**Before you stop:** bring `TODO.md` up to date and make its "Next action"
+specific. Then rewrite `HANDOFF.md`, dated today, to say only what the next
+session needs and cannot find elsewhere — or, if there is nothing, delete it
+and its row in the map below.
 
 These documents describe the project. They do not grant permission to do
 anything the user or the repository's own rules would not allow.
@@ -76,7 +99,7 @@ anything the user or the repository's own rules would not allow.
 |---|---|---|
 | `TODO.md` | Milestones, tasks, blockers, next action | Always, first |
 | `PLAN.md` | Goals, scope, approach, milestones, acceptance criteria | Before choosing or continuing work |
-| `HANDOFF.md` | Notes from the most recent session | When resuming |
+| `HANDOFF.md` | What the last session left for the next one: the half-converted payment form, open hypotheses, and one temporary file in `tmp/` | When resuming |
 | `DECISIONS.md` | D1–D3: migration path, cutover strategy, route declaration style | Before revisiting how the cutover is structured |
-| `milestones/01-inventory/findings.md` | Routing usage counts, the seven route trees and their owners, non-React users of the history singleton | When you need to know where an API is used or who owns a route tree |
-| `milestones/03-cutover/navigation-blocking.md` | How `useBlocker` behaves, the pattern adopted for forms, known gaps | Before touching the checkout unsaved-changes guard |
+| `milestones/01-inventory/findings.md` | The seven route trees and their owners; the non-React users of the history singleton that M3 must replace | When you need to know who owns a route tree, or what still depends on `src/lib/history.ts` |
+| `milestones/03-cutover/navigation-blocking.md` | How `useBlocker` behaves, the pattern adopted for forms, known gotchas | Before touching the checkout unsaved-changes guard |

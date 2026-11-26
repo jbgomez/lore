@@ -1,0 +1,13 @@
+Captured 2026-03-12 from the browser console on /checkout/payment, branch
+router-v6-cutover, with a temporary console.log in PaymentForm's onFieldChange.
+No keys were pressed and no field was focused.
+
+[t+0412ms] onFieldChange { field: "number", empty: true,  complete: false, source: "init" }
+[t+0413ms] onFieldChange { field: "expiry", empty: true,  complete: false, source: "init" }
+[t+0413ms] onFieldChange { field: "cvc",    empty: true,  complete: false, source: "init" }
+[t+0413ms] PaymentForm: setDirty(true)
+[t+0979ms] (clicked "Back to shipping")
+[t+0980ms] blocker.state -> "blocked"
+
+The provider tags the mount-time events with source: "init". User edits arrive
+with source: "input".
