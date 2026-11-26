@@ -31,6 +31,9 @@ Initial release. Implements protocol version 0.1.
   Consolidate operation and rules for safe removal are defined.
 - **Claude Code plugin manifests** (`.claude-plugin/`), so the repository can
   be added as a plugin marketplace and the skill installed from it.
+- **Release automation** (`.github/`): GitHub Actions workflows that run the
+  structural checks on every push and, on `main`, version, tag, and record a
+  release when the skill or the plugin manifests changed.
 - **Templates** for `START_HERE.md`, `PLAN.md`, `TODO.md`, `HANDOFF.md`, and
   `DECISIONS.md`.
 - **Example workspace** (`examples/router-migration/`): a mid-project React

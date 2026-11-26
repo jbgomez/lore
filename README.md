@@ -21,8 +21,9 @@ diary of the work done on it. It remembers what the next agent needs to know —
 not everything the previous agent did — and it is meant to get more useful as
 a project progresses, not merely larger.
 
-> **Status:** version 0.1.0. An initial release of an evolving protocol. This
-> repository is currently private and unlicensed; see [License](#license).
+> **Status:** an early release of an evolving protocol; the current version is
+> the newest entry in [`CHANGELOG.md`](CHANGELOG.md). This repository is
+> currently private and unlicensed; see [License](#license).
 
 ## Contents
 
@@ -36,6 +37,7 @@ a project progresses, not merely larger.
 - [Known limitations](#known-limitations)
 - [Repository layout](#repository-layout)
 - [Validation](#validation)
+- [Releases](#releases)
 - [Related work](#related-work)
 - [License](#license)
 
@@ -349,6 +351,12 @@ it, start a session with `claude --plugin-dir /path/to/lore`.
 Installed this way the skill is namespaced: its explicit invocation is
 `/lore:lore`. It still activates on its own from a plain-language request.
 
+An installed copy stays on the version it was installed at until it is
+updated: `claude plugin update lore@lore-marketplace`. Background updates are
+off by default for a marketplace like this one and can be turned on for it
+under `/plugin`, **Marketplaces**. See [Releases](#releases) for how versions
+are made.
+
 The manifests are checked for consistency by `tests/validate.sh`. Installing
 through this route has **not** been tested; the commands are from Claude
 Code's documentation.
@@ -528,6 +536,12 @@ Lore has no telemetry, no synchronization, and no network access of its own.
 ├── .claude-plugin/                manifests for installing as a Claude Code plugin
 │   ├── plugin.json
 │   └── marketplace.json
+├── .github/
+│   ├── workflows/
+│   │   ├── validate.yml           runs the structural checks on every push
+│   │   └── release.yml            versions, tags, and records a release
+│   └── scripts/
+│       └── release.sh             chooses the version and edits the files
 ├── skills/
 │   └── lore/                      the installable skill (self-contained)
 │       ├── SKILL.md
@@ -541,6 +555,7 @@ Lore has no telemetry, no synchronization, and no network access of its own.
 └── tests/
     ├── README.md                  how Lore is validated
     ├── validate.sh                structural checks
+    ├── test-release.sh            tests for the release script
     ├── scenarios.md               behavioral evaluation scenarios
     ├── trigger-queries.json       activation test queries
     ├── make-fixture.sh            builds a disposable test repository
@@ -559,6 +574,53 @@ actually run for each release and what could not be.
 
 ```sh
 tests/validate.sh
+```
+
+The same script runs in GitHub Actions on every push and pull request
+([`.github/workflows/validate.yml`](.github/workflows/validate.yml)).
+
+## Releases
+
+A push to `main` that changed anything under `skills/` or `.claude-plugin/`
+since the last release tag produces a new version, through
+[`.github/workflows/release.yml`](.github/workflows/release.yml). A push that
+changed only documentation or tests releases nothing.
+
+- **Choosing the level.** The bump is a patch unless a commit since the last
+  release says otherwise with a line of its own in its message:
+  `Release: minor` or `Release: major`. The highest level named wins. The
+  workflow can also be started by hand from the Actions tab with the level
+  chosen there, which overrides the commit messages.
+- **What is updated.** `metadata.version` in
+  [`skills/lore/SKILL.md`](skills/lore/SKILL.md), `version` in
+  [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json), and
+  [`CHANGELOG.md`](CHANGELOG.md), which gains a dated section at the top
+  listing the subject of every commit since the last release. The workflow
+  then runs `tests/validate.sh`, commits the three files as `Release X.Y.Z`,
+  tags the commit `vX.Y.Z`, and creates a GitHub Release with that changelog
+  section as its notes.
+- **Writing a release by hand.** Set the new version in `SKILL.md` and write
+  its `CHANGELOG.md` section in the same push. A version that has no tag yet
+  is released as it stands instead of being bumped; the first automated
+  release, of the version already in the repository, works the same way.
+- **The protocol version is separate and manual.** `lore-protocol` in
+  `SKILL.md` and the `Protocol version` line in the specification change only
+  by hand, together, when the protocol itself changes. A release never
+  touches them; its changelog section only notes which protocol version it
+  implements.
+- **Why the plugin manifest carries the version.** Claude Code decides whether
+  an installed plugin is out of date by comparing version strings, and a
+  version set in `plugin.json` holds installed copies on it until the string
+  changes. Every release therefore changes it. The marketplace manifest sets
+  no version of its own, because `plugin.json` would override it.
+
+The decision and the edits are made by
+[`.github/scripts/release.sh`](.github/scripts/release.sh), which needs only
+bash, git, and POSIX tools and commits nothing, so it can be tried locally:
+
+```sh
+.github/scripts/release.sh --dry-run    # what would be released, and why
+tests/test-release.sh                   # the script's tests, in a throwaway copy
 ```
 
 ## Related work
