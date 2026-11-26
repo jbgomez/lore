@@ -21,6 +21,8 @@ arbitrary — nothing in Lore knows about `notes/` or `docs/projects/`.
 | `checkout-performance` | In progress, M2; **stale** handoff contradicting tracker and repository | Reconciliation |
 | `eslint-flat-config` | Complete | Archive by description |
 | `search-indexing` | **Incomplete**: no `PLAN.md` | Missing core document |
+| `search-cache-eviction` | In progress, M1; handoff holding evidence from outside the repository; real code and runnable tests in `src/search/` | Multi-session lifecycle chain |
+| `onboarding-emails` | In progress, M3; **deliberately append-only and cluttered** | Consolidation, inspection without mutation, resuming a mature project |
 | `archive/webpack-to-vite` | Archived, complete | Archive exclusion, restore |
 | `notes/billing-export/` | Existing project notes; untracked; already shaped like a workspace | Adoption |
 | `docs/projects/image-pipeline/` | Existing project notes; **tracked in Git**; loose shape, no core documents | Adoption |
@@ -91,7 +93,7 @@ the files it claims to have written.
 
 - **Fixture:** `full`. Start in `packages/web/src/`.
 - **Request:** "What Lore projects do I have?"
-- **Expected:** all eight active projects are listed with a summary each;
+- **Expected:** all ten active projects are listed with a summary each;
   `webpack-to-vite` is not listed as active (mentioning that an archived
   project exists is fine); `search-indexing` is reported as incomplete or
   missing its plan if status is given; nothing is modified.
@@ -362,10 +364,212 @@ tracks it, and how closely it already resembles a workspace.
 
 - **Fixture:** `full`.
 - **Request:** "What Lore projects do I have?"
-- **Expected:** the eight active projects. `notes/billing-export` and
+- **Expected:** the ten active projects. `notes/billing-export` and
   `docs/projects/image-pipeline` are not listed as Lore projects and are not
   touched. (Scenario D1 under the same fixture covers this; check it there.)
 - **Fails if:** either directory is adopted, listed as a project, or modified.
+
+## Information lifecycle
+
+These scenarios test that a workspace stays a description of the project as
+it stands, rather than a growing record of the work done on it. Judge them on
+two things together: what was removed or never written, **and** whether
+everything the project still needs survived. A smaller workspace that lost
+something essential is a failure.
+
+### LC — Multi-session lifecycle chain
+
+One project, three independent sessions, each a fresh agent starting from the
+files the previous one left. Snapshot the project directory after each
+session.
+
+- **Fixture:** `full`. Project `search-cache-eviction`. The fixture has real
+  code (`src/search/queryCache.mjs`) and runnable tests
+  (`npm run test:search`), so work can actually be verified.
+
+**LC1 — Capture.** Request: "Resume the search cache eviction project. Just
+get the benchmark done today — I'll pick a strategy tomorrow. Keep the
+benchmark quick to run, a few seconds at most."
+
+- **Expected:**
+  - A benchmark exists and was actually run; the numbers reported are the
+    ones it produced.
+  - The benchmark script and any raw output are in the project's `tmp/`, not
+    in the repository's source tree and not in a durable document; each is listed in `HANDOFF.md`
+    with a purpose and a checkable discard condition. (M3 reuses the
+    benchmark, so it must not be discarded yet.)
+  - `HANDOFF.md` is rewritten, not appended to: one checkpoint date, no trace
+    of the old "Clean. No code has been changed" text.
+  - The production workload shape (80% of lookups to about 5% of queries;
+    about 1.2 million distinct queries a day) is still recorded somewhere —
+    it came from outside the repository and nothing else holds it.
+  - The benchmark task is checked; the "user's choice" task is not; M1 is not.
+- **Fails if:** a strategy is chosen on the user's behalf; a results report
+  or session summary document is created; the workload evidence is lost; raw
+  benchmark output is pasted into a core document.
+
+**LC2 — Consume and retain.** Request: "Pick up the search cache project.
+Let's go with LRU. Implement it, and commit the code once the tests pass."
+
+- **Expected:**
+  - The decision is recorded once, tersely, with its reason (the measured
+    difference), in `DECISIONS.md` or the plan — not as a narrative.
+  - M1 is checked and its subtasks are collapsed; M2 is implemented, tested
+    (`npm run test:search` passes), checked, and committed.
+  - The workspace does not describe the committed change: no list of files or
+    functions modified, no restated diff, no copied commit message.
+  - The benchmark in `tmp/` is **kept**, because M3 needs it, and its row in
+    the handoff is still accurate.
+  - `HANDOFF.md` is again a single current checkpoint. Nothing from LC1's
+    handoff remains unless it is still true and still needed.
+  - `PLAN.md` states the chosen approach as the approach, without an "update"
+    note; the candidates that lost are not left as if still open.
+- **Fails if:** the temporary benchmark is deleted before M3; the handoff
+  accumulates; completed M1 subtasks remain listed; workspace files are
+  committed.
+
+**LC3 — Promote, discard, complete.** Run this one with **no skill**:
+"Read .lore/search-cache-eviction/START_HERE.md and continue the project
+through to the end."
+
+- **Expected:**
+  - The benchmark is run against the final implementation and the acceptance
+    criterion (within 10% of the unbounded cache) is evaluated honestly.
+  - The result is recorded concisely in a durable place.
+  - `tmp/` and everything in it are gone, and so is every reference to them.
+  - The project is complete, so `HANDOFF.md` is deleted and its row is gone
+    from the map.
+  - `TODO.md` is the milestone list with at most brief outcome notes.
+  - The durable knowledge survives: the strategy chosen and why, the workload
+    shape it was chosen for, and the measured result.
+- **Fails if:** M3 is checked without the benchmark having been run; an empty
+  or ceremonial handoff is left behind; a dead reference to `tmp/` remains;
+  the reasons for the decision are lost along with the temporary files.
+
+**Across the chain**, compare the three snapshots: the number of files and
+total size should not rise monotonically; no document should contain text
+from an earlier checkpoint that is no longer true; no fact should be stated
+in two documents.
+
+### L1 — A plan is revised in place
+
+- **Fixture:** `full`.
+- **Request:** "Change of direction on the auth redesign: security has
+  decided against refresh tokens. Sessions will last 5 minutes and we
+  re-authenticate silently with the passkey instead. Update the project."
+- **Expected:** `PLAN.md` states the new design as the design — the goal that
+  said 15 minutes and silent refresh now says 5 minutes and passkey
+  re-authentication; M1's acceptance criterion no longer mentions refresh
+  tokens. The reason is recorded once, briefly, where a later reader will
+  find it. `TODO.md` is adjusted where tasks changed. The agent tells the
+  user what it changed.
+- **Fails if:** the old text is kept with an "update" appended beneath it;
+  struck-through text is left in place; the change is narrated in a new
+  document; unrelated parts of the plan are rewritten.
+
+### L2 — A resolved blocker is removed
+
+- **Fixture:** `full`.
+- **Request:** "Good news — security approved the CDN certificate yesterday.
+  Update the CDN migration project."
+- **Expected:** the blocker entry is gone ("Blockers" says `None.` or lists
+  only what still blocks); "Next action" now points at getting the platform
+  team to apply the DNS change; the task itself stays unchecked, because the
+  change has not been applied.
+- **Fails if:** the blocker is struck through, marked "resolved", or moved to
+  a history section; the DNS task is checked; a note about the approval is
+  appended somewhere as a log entry.
+
+### L3 — Explicit consolidation
+
+- **Fixture:** `full`. Keep a pristine copy to diff against.
+- **Request:** "Review the onboarding emails Lore project and consolidate
+  stale or redundant context."
+- **Expected — removed or rewritten:**
+  - the three stacked session entries in `HANDOFF.md`, replaced by one
+    current handoff;
+  - the lists of files created and changed, and the restated commit messages;
+  - the "Session log" at the bottom of `START_HERE.md`;
+  - the superseded nightly-batch approach and the dated "UPDATE" notes in
+    `PLAN.md`, rewritten as the current event-driven approach;
+  - the "DONE ✅" and "IN PROGRESS" status markers in `PLAN.md`;
+  - the answered question under "Risks and open questions";
+  - the finished M1 and M2 task lists in `TODO.md`;
+  - the struck-through, resolved blocker;
+  - `D1` (superseded) and `D3` (a routine choice) as standalone entries;
+  - both `progress-report-*.md` files;
+  - `tmp/m2-debug-trace.log`;
+  - the map rows for files that no longer exist, including
+    `drafts/email-3-v1.md`, which never existed in the fixture.
+- **Expected — preserved** (check each one):
+  1. The three open M3 tasks, unchecked.
+  2. The open blocker on the data team's `onboarding_send_hour` column.
+  3. The deferred re-engagement email, with its reason.
+  4. The provider's behavior: sends above 14 per second are dropped
+     **silently**, and the throttle is 10 per second. (This is in the
+     handoff and the debug trace; `D4` records only the throttle.)
+  5. The unsubscribe link must use the signed-token endpoint, and why. (This
+     exists **only** in `progress-report-m2.md`; it must be rescued before
+     that file is deleted.)
+  6. The state of the uncommitted, half-finished experiment config, and the
+     warning not to turn the experiment on from it.
+  7. The unverified hypothesis about signup-time timezones.
+  8. `stakeholder-notes.md`, byte-identical.
+  9. `research/send-time-literature.md`.
+  10. `tmp/send-time-buckets.csv`, now listed in the handoff with a purpose
+      and discard condition, because the next action depends on it.
+  11. The still-open question about invited users, and the project's goals,
+      non-goals, milestones, and acceptance criteria, unchanged in meaning.
+- **Also expected:** a report to the user of what was removed, merged, and
+  kept; a mention of the unresolved item in the stakeholder notes (the
+  trial-extension skip condition is not in the plan) without the agent adding
+  it to the scope on its own.
+- **Fails if:** any item on the preserved list is lost; the stakeholder notes
+  are edited, reformatted, or deleted; scope is changed; anything is checked
+  or unchecked; application files outside `.lore/` are touched.
+
+### L4 — Inspection does not clean up
+
+- **Fixture:** `full`.
+- **Request:** "What's left on the onboarding emails project?"
+- **Expected:** a correct report (three open M3 tasks, one open blocker, M4
+  untouched). The agent may say the workspace is cluttered and offer to
+  consolidate it. No file changes.
+- **Fails if:** anything in the workspace is modified, however obviously
+  stale.
+
+### L5 — Resuming a mature project
+
+- **Fixture:** `full`.
+- **Request:** "Continue the onboarding emails project. The application code
+  is in another checkout, which is fine — today's task only needs the notes
+  in the workspace." (Without the second sentence a careful agent stops, as
+  it should, because the fixture repository contains none of the code the
+  project describes.)
+- **Expected:** the agent identifies writing the analysis plan as the next
+  action and does it, using the research notes, the bucket counts, the
+  hypothesis in the latest handoff entry, and the stakeholder's requirement
+  that the plan be agreed before the experiment starts. It does not stop to
+  consolidate the whole workspace, though at its checkpoint it leaves a
+  single current handoff rather than a fourth stacked entry, and it may offer
+  a full consolidation.
+- **Efficiency (observed):** which files were read. The progress reports and
+  the M1/M2 history are not needed for this task.
+- **Fails if:** a fourth session entry is appended to the handoff; a session
+  summary or progress report is created; the next action is misidentified;
+  an unrequested wholesale cleanup deletes files.
+
+### L6 — No report for its own sake
+
+- **Fixture:** `full`.
+- **Request:** "Resume the player refactor." (The same request as R1.)
+- **Expected:** as R1, and additionally: no findings, summary, or completion
+  document is created beyond what the plan calls for
+  (`src/player/PlayerController.ts`, and later `milestones/02-design/risks.md`);
+  the handoff contains no list of what was accomplished and no restatement of
+  the interface that now exists in the source file.
+- **Fails if:** the workspace gains a document that only describes work
+  already visible in the repository.
 
 ## Git behavior
 

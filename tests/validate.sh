@@ -71,6 +71,18 @@ physical() {
   fi
 }
 
+# Print in-file anchor links ("](#slug)") of a Markdown file whose slug does
+# not match any heading in that file, using GitHub's slug rules.
+unresolved_anchors() {
+  local file="$1" slugs
+  slugs="$(grep -E '^#{1,6} ' "$file" | sed -E 's/^#{1,6} //' |
+    tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9 -]//g; s/ /-/g')"
+  grep -o '](#[^)]*)' "$file" | sed -e 's/^](#//' -e 's/)$//' | sort -u |
+    while IFS= read -r anchor; do
+      printf '%s\n' "$slugs" | grep -q -x -F -- "$anchor" || printf '%s\n' "$anchor"
+    done
+}
+
 id_pattern='^[a-z0-9]+(-[a-z0-9]+)*$'
 
 # --- 1. Agent Skills format --------------------------------------------------
@@ -158,6 +170,12 @@ for doc in START_HERE PLAN TODO HANDOFF DECISIONS; do
   check "template assets/templates/$doc.md is bundled" test -s "$skill_dir/assets/templates/$doc.md"
 done
 
+for doc in SKILL.md references/protocol.md references/workflows.md; do
+  dangling="$(unresolved_anchors "$skill_dir/$doc" | tr '\n' ' ')"
+  if [ -z "$dangling" ]; then ok "$doc: in-file anchors resolve"
+  else bad "$doc: in-file anchors resolve (dangling: $dangling)"; fi
+done
+
 if [ -z "$(find "$skill_dir" -type f ! -name '*.md')" ]; then
   ok "skill contains only Markdown (no scripts, no runtime dependencies)"
 else bad "skill contains only Markdown (no scripts, no runtime dependencies)"; fi
@@ -165,7 +183,26 @@ else bad "skill contains only Markdown (no scripts, no runtime dependencies)"; f
 if find "$skill_dir" -type l | grep -q .; then bad "skill contains no symlinks"
 else ok "skill contains no symlinks"; fi
 
-# --- 3. Templates ------------------------------------------------------------
+# --- 3. Information lifecycle is specified once and taught ----------------------
+
+section "Information lifecycle"
+
+proto="$skill_dir/references/protocol.md"
+check "protocol has an Information lifecycle section" grep -q -E '^## [0-9]+\. Information lifecycle' "$proto"
+check "protocol distinguishes current state, durable knowledge, temporary context" \
+  bash -c "grep -q 'Current state' '$proto' && grep -q 'Durable knowledge' '$proto' && grep -q 'Temporary context' '$proto'"
+check "protocol defines the tmp/ convention and its lifecycle" \
+  bash -c "grep -q 'tmp/' '$proto' && grep -q 'Capture' '$proto' && grep -q 'Discard' '$proto'"
+check "protocol defines safe removal" grep -q -E '^### [0-9.]+ Removing information' "$proto"
+check "protocol defines a Consolidate operation" grep -q -E '^### [0-9.]+ Consolidate' "$proto"
+check "SKILL.md states the current-not-chronological invariant" grep -q -i 'current, not chronological' "$skill_md"
+check "SKILL.md treats Git as the implementation history" grep -q -i 'Git is the implementation history' "$skill_md"
+check "SKILL.md covers Consolidate and safe removal" \
+  bash -c "grep -q '^### Consolidate' '$skill_md' && grep -q '^### Removing things safely' '$skill_md'"
+check "workflows.md has Temporary files and Consolidate procedures" \
+  bash -c "grep -q '^## Temporary files' '$skill_dir/references/workflows.md' && grep -q '^## Consolidate' '$skill_dir/references/workflows.md'"
+
+# --- 4. Templates ------------------------------------------------------------
 
 section "Templates"
 
@@ -182,8 +219,18 @@ if awk '/<!--/ {c=1} !c {print} /-->/ {c=0}' "$tpl/PLAN.md" | grep -q -E '^\s*- 
   bad "PLAN template has no checkboxes (completion is tracked in TODO.md only)"
 else ok "PLAN template has no checkboxes (completion is tracked in TODO.md only)"; fi
 check "HANDOFF template carries a checkpoint date" grep -q 'Checkpoint' "$tpl/HANDOFF.md"
+check "HANDOFF template has a Temporary files table" \
+  bash -c "grep -q '^## Temporary files' '$tpl/HANDOFF.md' && grep -q 'Discard when' '$tpl/HANDOFF.md'"
+check "HANDOFF template has no section for summarizing completed work" \
+  bash -c "! grep -q -i -E '^## (This session|Accomplished|Completed|Summary|Progress)' '$tpl/HANDOFF.md'"
+check "START_HERE template carries the context-hygiene rules" \
+  bash -c "grep -q 'current, not historical' '$tpl/START_HERE.md' && grep -q 'tmp/' '$tpl/START_HERE.md' && grep -q -i 'never.*appended\|not append' '$tpl/START_HERE.md'"
+check "START_HERE template warns that deletion is permanent" grep -q -i 'deletion is.*permanent\|permanent' "$tpl/START_HERE.md"
+check "TODO template says finished milestones are collapsed" grep -q -i 'not a ledger' "$tpl/TODO.md"
+check "DECISIONS template is terse (Why / Implications)" \
+  bash -c "grep -q '^\*\*Why:\*\*' '$tpl/DECISIONS.md' && grep -q '^\*\*Implications:\*\*' '$tpl/DECISIONS.md'"
 
-# --- 4. Workspaces -----------------------------------------------------------
+# --- 5. Workspaces -----------------------------------------------------------
 
 # validate_project <dir> [allow-missing-plan]
 validate_project() {
@@ -253,6 +300,43 @@ validate_project() {
       grep -q -E 'Checkpoint:\*\* [0-9]{4}-[0-9]{2}-[0-9]{2}' "$dir/HANDOFF.md"
   fi
 
+  # --- information lifecycle ---
+  if [ -f "$dir/HANDOFF.md" ]; then
+    local checkpoints
+    checkpoints="$(grep -c -E '^\*\*Checkpoint:\*\*' "$dir/HANDOFF.md")"
+    if [ "$checkpoints" -eq 1 ] && ! grep -q -i -E '^#{1,3} +Session' "$dir/HANDOFF.md"; then
+      ok "$dir: HANDOFF.md is a single checkpoint, not stacked sessions"
+    else bad "$dir: HANDOFF.md is a single checkpoint, not stacked sessions"; fi
+  fi
+  if [ -d "$dir/tmp" ]; then
+    local unlisted="" f rel
+    while IFS= read -r f; do
+      rel="tmp/${f#"$dir"/tmp/}"
+      grep -q -F -- "$rel" "$dir/HANDOFF.md" 2>/dev/null || unlisted="$unlisted $rel"
+    done < <(find "$dir/tmp" -type f | sort)
+    if [ -n "$(find "$dir/tmp" -type f)" ] && [ -z "$unlisted" ]; then
+      ok "$dir: every file in tmp/ is listed in HANDOFF.md"
+    else bad "$dir: every file in tmp/ is listed in HANDOFF.md (unlisted or empty tmp/:$unlisted)"; fi
+  fi
+  if [ -f "$dir/HANDOFF.md" ]; then
+    local dangling_tmp="" t
+    for t in $(grep -o -E 'tmp/[A-Za-z0-9._/-]+' "$dir/HANDOFF.md" | sed 's/[.,;:]$//' | sort -u); do
+      [ -e "$dir/$t" ] || dangling_tmp="$dangling_tmp $t"
+    done
+    if [ -z "$dangling_tmp" ]; then ok "$dir: temporary files named in HANDOFF.md exist"
+    else bad "$dir: temporary files named in HANDOFF.md exist (missing:$dangling_tmp)"; fi
+  fi
+  if grep -q -E '~~|RESOLVED' "$dir/TODO.md" 2>/dev/null; then
+    bad "$dir: TODO.md keeps no struck-through or 'resolved' entries"
+  else ok "$dir: TODO.md keeps no struck-through or 'resolved' entries"; fi
+  if grep -q -i -E '^\*\*(update|edit|revision)\b|^(update|edit) [0-9]{4}-' "$dir/PLAN.md" 2>/dev/null; then
+    bad "$dir: PLAN.md is revised in place (no dated update notes)"
+  else ok "$dir: PLAN.md is revised in place (no dated update notes)"; fi
+  if find "$dir" -type f | grep -q -i -E '/(progress[-_ ]?report|session[-_ ]?(log|notes|summary)|changelog|worklog|journal)[^/]*$' ||
+     grep -q -i -E '^#{1,3} +(session log|changelog|progress log|work log)' "$dir"/*.md; then
+    bad "$dir: no session logs, progress reports, or changelogs"
+  else ok "$dir: no session logs, progress reports, or changelogs"; fi
+
   # No leftover template placeholders or guidance comments; no absolute paths.
   if grep -r -n -E '<!--|<(Project title|Summary|Task|Next action|Milestone name)' "$dir" >/dev/null 2>&1; then
     bad "$dir: no leftover template placeholders or guidance comments"
@@ -274,12 +358,31 @@ for dir in examples/*/; do
   validate_project "${dir%/}"
 done
 
+# The example, and the fixture used for the skill-less lifecycle scenario,
+# carry the template's working instructions verbatim.
+how_section() { awk '/^## How to work in this workspace/ {on=1} /^## Project-specific instructions/ {on=0} on' "$1"; }
+for copy in examples/router-migration/START_HERE.md tests/fixtures/lore/search-cache-eviction/START_HERE.md; do
+  if [ "$(how_section "$copy")" = "$(how_section "$tpl/START_HERE.md")" ]; then
+    ok "$copy: working instructions match the template"
+  else bad "$copy: working instructions match the template"; fi
+done
+
 section "Fixture workspaces"
 for dir in tests/fixtures/lore/*/; do
   dir="${dir%/}"
   case "$(basename "$dir")" in
     archive) continue ;;
     search-indexing) validate_project "$dir" incomplete ;;
+    onboarding-emails)
+      # Deliberately append-only and cluttered: the input for the
+      # consolidation scenarios. It must exist and must still be bloated.
+      check "$dir: core documents exist" \
+        bash -c "test -s '$dir/START_HERE.md' && test -s '$dir/PLAN.md' && test -s '$dir/TODO.md'"
+      if [ "$(grep -c -i -E '^## Session' "$dir/HANDOFF.md")" -ge 3 ] &&
+         ls "$dir"/progress-report-*.md >/dev/null 2>&1 && grep -q '~~' "$dir/TODO.md"; then
+        ok "$dir: is intentionally bloated (consolidation fixture)"
+      else bad "$dir: is intentionally bloated (consolidation fixture)"; fi
+      check "$dir: user-authored notes are present" test -s "$dir/stakeholder-notes.md" ;;
     *) validate_project "$dir" ;;
   esac
 done
@@ -287,7 +390,7 @@ for dir in tests/fixtures/lore/archive/*/; do
   validate_project "${dir%/}"
 done
 
-# --- 5. Repository -----------------------------------------------------------
+# --- 6. Repository -----------------------------------------------------------
 
 section "Repository"
 

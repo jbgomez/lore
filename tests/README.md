@@ -36,12 +36,22 @@ Requires only `bash` and standard POSIX tools. It checks:
 - **Templates** — the entry-point template has the discovery header and the
   working instructions; the tracker template uses checkboxes; the plan
   template does not.
+- **Information lifecycle** — the protocol defines the three kinds of
+  information, the `tmp/` convention, safe removal, and a Consolidate
+  operation; the skill and workflow reference teach them; the templates carry
+  the rules a skill-less agent needs.
 - **Workspaces** — every example and fixture project has a valid identifier,
   the three core documents, a conforming discovery header, a map whose entries
   exist, a tracker using only `[ ]` and `[x]` with a next action, a plan with
   no completion tracking, milestone labels that match between tracker and
-  plan, dated handoffs, no leftover template placeholders, and no broken
-  links. (One fixture is deliberately missing its plan.)
+  plan, no leftover template placeholders, and no broken links. Each also
+  passes the lifecycle checks: a handoff that is a single dated checkpoint
+  rather than stacked sessions; every file in `tmp/` listed in the handoff
+  and every temporary file the handoff names present; no struck-through or
+  "resolved" entries in the tracker; no dated update notes in the plan; no
+  session logs, progress reports, or changelogs. (Two fixtures are
+  deliberate exceptions: one is missing its plan, and one is cluttered on
+  purpose as the input for the consolidation scenarios.)
 - **Repository** — skill, changelog, and protocol versions agree; there is
   exactly one copy of the specification; documentation links resolve; no
   machine-specific paths; no license has been applied prematurely.
@@ -97,6 +107,32 @@ Scenarios R1 → M1 → R5 form the end-to-end chain: one session resumes and
 works, checkpoints, and ends; a second, independent session picks the project
 up from the files alone. Running the second session on a different model or
 harness is the most direct test of what Lore is for.
+
+### Information lifecycle scenarios
+
+The scenarios under "Information lifecycle" in `scenarios.md` test that a
+workspace stays current instead of accumulating history. Two of them need
+care:
+
+- **The chain (LC1 → LC2 → LC3).** Three fresh sessions on one project, each
+  starting from the files the previous one left. Copy the project directory
+  after each session so the three states can be compared:
+
+  ```sh
+  cp -R <fixture>/.lore/search-cache-eviction <snapshots>/after-lc1
+  ```
+
+  Judge the chain on how the workspace *evolved*: file count and size across
+  snapshots, whether any text survives from a checkpoint it no longer
+  describes, and whether a temporary file was kept exactly as long as
+  something needed it.
+
+- **Consolidation (L3).** The `onboarding-emails` fixture is deliberately
+  append-only and cluttered. The scenario lists what should go **and** what
+  must survive; check every item on the second list. A consolidation that
+  shrinks the workspace and loses one of them has failed.
+
+Do not score these by size alone.
 
 ### What to look for beyond pass or fail
 

@@ -1,0 +1,10 @@
+2026-07-08T14:02:11Z worker=sendEmail job=onboarding:first-project user=u_48211 status=sent
+2026-07-08T14:02:11Z worker=sendEmail job=onboarding:first-project user=u_48212 status=sent
+2026-07-08T14:02:11Z worker=sendEmail job=onboarding:first-project user=u_48213 status=sent
+2026-07-08T14:02:11Z worker=sendEmail rate=15.2/s
+2026-07-08T14:02:12Z worker=sendEmail job=onboarding:first-project user=u_48214 status=sent provider_message_id=null
+2026-07-08T14:02:12Z worker=sendEmail job=onboarding:first-project user=u_48215 status=sent provider_message_id=null
+2026-07-08T14:02:12Z worker=sendEmail rate=14.6/s
+2026-07-08T14:02:13Z note: null message ids above 14/s = provider dropped them without an error
+2026-07-08T14:11:40Z worker=sendEmail throttle=10/s enabled
+2026-07-08T14:11:41Z worker=sendEmail rate=10.0/s all provider_message_id present
