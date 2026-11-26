@@ -1,0 +1,4 @@
+{
+  "name": "lore",
+  "description": "Persistent, filesystem-based project workspaces in a repository's .lore/ directory, so any agent session can continue long-running work where an earlier one stopped."
+}

@@ -54,7 +54,9 @@ Requires only `bash` and standard POSIX tools. It checks:
   purpose as the input for the consolidation scenarios.)
 - **Repository** — skill, changelog, and protocol versions agree; there is
   exactly one copy of the specification; documentation links resolve; no
-  machine-specific paths; no license has been applied prematurely.
+  machine-specific paths; no license has been applied prematurely; the
+  Claude Code plugin manifests exist, name the skill, and point at the
+  repository root.
 
 The reference validator from the Agent Skills project can be run in addition:
 

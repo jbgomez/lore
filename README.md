@@ -214,7 +214,8 @@ looks for skills. It has no runtime dependencies.
 The paths and commands below were checked against each tool's documentation in
 November 2026. Skill discovery from these locations was also exercised for
 real in Codex, OpenCode, and Claude Code, and the Skills CLI was run against
-both a local clone and the private repository; ZIP upload was not tested.
+both a local clone and the private repository; ZIP upload and plugin
+installation were not tested.
 [`tests/results/0.1.0.md`](tests/results/0.1.0.md) says exactly what was
 and was not run. Harnesses change; consult their documentation if something
 does not match.
@@ -329,6 +330,29 @@ Three things to understand before you do:
   workspaces in a repo's .lore/ directory. Use to create, list, resume,
   checkpoint, or archive a long-running project across agent sessions."*
 
+### Option 4: as a Claude Code plugin
+
+The repository is also a Claude Code plugin, and its own plugin marketplace:
+the manifests are in [`.claude-plugin/`](.claude-plugin/), and the plugin's
+one component is the skill in `skills/lore/`. Nothing about the skill changes.
+
+```sh
+claude plugin marketplace add <owner>/lore
+claude plugin install lore@lore-marketplace
+```
+
+For a private repository, Claude Code clones with the Git credentials already
+on the machine (a credential helper such as the GitHub CLI's, or an SSH key)
+and does not prompt. To try the plugin from a local clone without installing
+it, start a session with `claude --plugin-dir /path/to/lore`.
+
+Installed this way the skill is namespaced: its explicit invocation is
+`/lore:lore`. It still activates on its own from a plain-language request.
+
+The manifests are checked for consistency by `tests/validate.sh`. Installing
+through this route has **not** been tested; the commands are from Claude
+Code's documentation.
+
 ### Invoking the skill
 
 Agents that support skills activate them automatically when a request matches
@@ -337,7 +361,7 @@ harness also has its own way to invoke a skill explicitly:
 
 | Agent | Explicit invocation |
 |---|---|
-| Claude Code | `/lore` |
+| Claude Code | `/lore` (`/lore:lore` when installed as a plugin) |
 | Codex | type `$` and pick `lore`, or use `/skills` |
 | OpenCode | `@lore` |
 
@@ -501,6 +525,9 @@ Lore has no telemetry, no synchronization, and no network access of its own.
 .
 ├── README.md
 ├── CHANGELOG.md
+├── .claude-plugin/                manifests for installing as a Claude Code plugin
+│   ├── plugin.json
+│   └── marketplace.json
 ├── skills/
 │   └── lore/                      the installable skill (self-contained)
 │       ├── SKILL.md

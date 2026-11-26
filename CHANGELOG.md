@@ -29,6 +29,8 @@ Initial release. Implements protocol version 0.1.
   each listed in the handoff with a discard condition — is captured, consumed,
   then promoted or discarded. Git is treated as the implementation history. A
   Consolidate operation and rules for safe removal are defined.
+- **Claude Code plugin manifests** (`.claude-plugin/`), so the repository can
+  be added as a plugin marketplace and the skill installed from it.
 - **Templates** for `START_HERE.md`, `PLAN.md`, `TODO.md`, `HANDOFF.md`, and
   `DECISIONS.md`.
 - **Example workspace** (`examples/router-migration/`): a mid-project React

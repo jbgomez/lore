@@ -431,6 +431,29 @@ if [ -e LICENSE ] || [ -e LICENSE.md ] || [ -n "$(fm_value "$skill_md" license)"
   bad "no license applied yet (deliberate for the private pre-release)"
 else ok "no license applied yet (deliberate for the private pre-release)"; fi
 
+# Claude Code plugin manifests: present, and consistent with the skill.
+plugin_json=".claude-plugin/plugin.json"
+market_json=".claude-plugin/marketplace.json"
+json_string() { # json_string <file> <key>: first string value of "key"
+  grep -o "\"$2\"[[:space:]]*:[[:space:]]*\"[^\"]*\"" "$1" | head -n 1 |
+    sed -E 's/^[^:]*:[[:space:]]*"//; s/"$//'
+}
+check "plugin manifest exists" test -s "$plugin_json"
+check "marketplace manifest exists" test -s "$market_json"
+if [ "$(json_string "$plugin_json" name)" = "$name" ]; then
+  ok "plugin name matches the skill name ($name)"
+else bad "plugin name matches the skill name ($name)"; fi
+if grep -q '"source"[[:space:]]*:[[:space:]]*"\./"' "$market_json" &&
+   [ "$(grep -c "\"name\"[[:space:]]*:[[:space:]]*\"$name\"" "$market_json")" -eq 1 ]; then
+  ok "marketplace lists the plugin once, sourced from the repository root"
+else bad "marketplace lists the plugin once, sourced from the repository root"; fi
+if [ -z "$(find .claude-plugin -type f ! -name plugin.json ! -name marketplace.json)" ]; then
+  ok ".claude-plugin/ holds only the two manifests"
+else bad ".claude-plugin/ holds only the two manifests"; fi
+if grep -q '"license"' "$plugin_json" "$market_json"; then
+  bad "plugin manifests declare no license yet"
+else ok "plugin manifests declare no license yet"; fi
+
 check "trigger-queries.json exists" test -s tests/trigger-queries.json
 check "behavioral scenarios exist" test -s tests/scenarios.md
 
