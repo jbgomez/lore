@@ -329,7 +329,9 @@ Write down what the next session cannot get from the code and its history:
 - why something is the way it is, when that is not evident from the code;
 - what was tried and rejected, if someone would plausibly try it again;
 - facts from outside the repository — a conversation, a measurement, a
-  vendor's answer, a production observation;
+  vendor's answer, a production observation. These are durable knowledge:
+  record them, with their source, in `PLAN.md`, `DECISIONS.md`, or a
+  supporting document rather than in the handoff;
 - anything uncommitted, half-applied, or unverified.
 
 Do not write down what Git already holds or what nobody will need:
@@ -483,7 +485,13 @@ need and nothing they would have to read past.
    into `PLAN.md` by revision.
 3. **Evaluate what you inherited.** For each item in the existing
    `HANDOFF.md` and each file in `tmp/`: keep, promote, or discard, as in
-   [Temporary files](#temporary-files).
+   [Temporary files](#temporary-files). Do this before you write the new
+   handoff, with the old one open. The failure to avoid is a fact that was in
+   the old handoff, is still true and still matters, and is in neither the new
+   handoff nor any durable document — it has not been discarded, it has been
+   lost. Facts that came from outside the repository are the usual victims:
+   promote them to `PLAN.md` or `DECISIONS.md`, with their source, the first
+   time you see them in a handoff.
 4. **Write `HANDOFF.md` anew** from `assets/templates/HANDOFF.md`. Do not edit
    the old one section by section, and do not add this session beneath the
    last. It contains only what the other documents and the repository do not:

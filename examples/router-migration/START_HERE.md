@@ -59,12 +59,18 @@ session needs to know, not a record of what past sessions did.
   When a milestone is finished, collapse its subtasks in `TODO.md` and trim
   notes that only served it.
 - `HANDOFF.md` is a rolling note, rewritten at each checkpoint — never
-  appended to — and deleted when there is nothing to hand off.
+  appended to — and deleted when there is nothing to hand off. Before you
+  replace or delete it, go through the old one: anything in it that is still
+  true, still matters, and is written nowhere else must go into the new
+  handoff or, if it will matter beyond the next session, into `PLAN.md` or
+  `DECISIONS.md`. Facts that came from outside the repository belong in
+  those documents from the start.
 - Temporary working files — notes, drafts, throwaway scripts and their
   output — go in `tmp/` here, not in the repository's source tree. List each
   in `HANDOFF.md` with what it is for and when it can be discarded. When one
-  has served its purpose, move anything of lasting value into a durable
-  document, then delete it.
+  has served its purpose, move anything of lasting value — including
+  anything recorded only in its comments — into a durable document, then
+  delete it.
 - These files are normally not under version control, so deletion is
   permanent. Never delete what the user wrote, unfinished or unverified work,
   or anything another document still relies on, just to tidy up.

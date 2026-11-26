@@ -564,6 +564,12 @@ Rules:
 - When temporary context is promoted, the synthesis is written first and the
   temporary source removed afterwards, so that the same information does not
   live in two places and none is lost in between.
+- Rewriting or deleting a handoff MUST NOT lose information that is still
+  true and still needed. Each item in the handoff being replaced is carried
+  into the new one, promoted to a durable document, or deliberately dropped.
+- Information the project relies on that came from outside the repository is
+  durable knowledge ([6.2](#62-three-kinds-of-information)) and SHOULD NOT be
+  kept only in temporary context.
 - A file found in `tmp/` that the handoff does not mention is not thereby
   disposable. It is evaluated like anything else whose purpose is unclear
   ([6.7](#67-removing-information)).

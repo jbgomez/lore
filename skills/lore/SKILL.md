@@ -155,6 +155,12 @@ or file rather than restating it — and never invent a reference or make a
 commit for Lore's sake. Outside Git the same holds: record what is needed to
 continue, not a chronology.
 
+**Facts from outside the repository are durable knowledge.** A measurement
+from production, something a person or another team told the user, a vendor's
+answer: if the project relies on it, it belongs in `PLAN.md`, `DECISIONS.md`,
+or a supporting document, with where it came from — not in the handoff, where
+the next rewrite can lose it. Nothing else records it.
+
 **Before creating a file,** ask whether the information must outlive this
 session, whether an existing document is its natural home, and who will read
 it later. A sentence added to an existing document usually beats a new file.
@@ -271,7 +277,9 @@ Make the workspace sufficient for a stranger to resume, and no more:
 2. Go through the inherited `HANDOFF.md` and `tmp/` item by item. Still needed
    by unfinished work: keep. Now lasting knowledge: write a concise synthesis
    into the durable document it belongs in, then drop the temporary version.
-   Served its purpose: delete it, and every reference to it.
+   Served its purpose: delete it, and every reference to it. Nothing in the
+   old handoff may simply vanish in the rewrite: each item is carried forward,
+   promoted, or dropped on purpose because it is no longer true or needed.
 3. Write `HANDOFF.md` fresh from the template — what is true now, not the old
    text plus an addendum — opening with `**Checkpoint:** <today's date>`. It
    holds only what the tracker, plan, and repository
