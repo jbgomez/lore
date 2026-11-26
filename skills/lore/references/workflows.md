@@ -289,7 +289,10 @@ significant discovery, a pause — not after every tool call.
   Keep the tracker at the level of meaningful tasks, not keystrokes.
 - **Blockers.** Record the blocked item, the reason, and what would unblock
   it. When it clears, delete the entry. Do not strike it through, mark it
-  "resolved", or move it to a history section. Keep the "Blockers" heading
+  "resolved", move it to a history section, or note the clearing in another
+  document: the updated tracker is the record. (If *how* it cleared
+  constrains later work — an approval with conditions, say — that is a
+  decision, and goes in `DECISIONS.md`.) Keep the "Blockers" heading
   and write `None.` under it when nothing is blocked, so that a reader can
   tell "no blockers" from "nobody looked".
 - **Next action.** Keep it pointing at the real next step.
@@ -331,7 +334,9 @@ Write down what the next session cannot get from the code and its history:
 - facts from outside the repository — a conversation, a measurement, a
   vendor's answer, a production observation. These are durable knowledge:
   record them, with their source, in `PLAN.md`, `DECISIONS.md`, or a
-  supporting document rather than in the handoff;
+  supporting document rather than in the handoff. This means facts the
+  project goes on relying on, not news that only changes state — an approval
+  arrived, a dependency shipped — which the tracker already reflects;
 - anything uncommitted, half-applied, or unverified.
 
 Do not write down what Git already holds or what nobody will need:
@@ -425,6 +430,8 @@ draft, long investigation notes. These are temporary artifacts.
 
 - They live in `tmp/` inside the project directory, and only there. Nothing
   meant to last goes in `tmp/`.
+- They are not listed in the map in `START_HERE.md`. The map is for documents
+  that last; the handoff is where temporary files are found.
 - Each one is listed in `HANDOFF.md`, in a "Temporary files" table, with what
   it is for and when it can be discarded:
 

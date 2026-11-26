@@ -67,10 +67,10 @@ session needs to know, not a record of what past sessions did.
   those documents from the start.
 - Temporary working files — notes, drafts, throwaway scripts and their
   output — go in `tmp/` here, not in the repository's source tree. List each
-  in `HANDOFF.md` with what it is for and when it can be discarded. When one
-  has served its purpose, move anything of lasting value — including
-  anything recorded only in its comments — into a durable document, then
-  delete it.
+  in `HANDOFF.md` (not in the map) with what it is for and when it can be
+  discarded. When one has served its purpose, move anything of lasting
+  value — including anything recorded only in its comments — into a durable
+  document, then delete it.
 - These files are normally not under version control, so deletion is
   permanent. Never delete what the user wrote, unfinished or unverified work,
   or anything another document still relies on, just to tidy up.
