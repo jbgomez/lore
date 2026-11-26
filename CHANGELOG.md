@@ -4,6 +4,14 @@ All notable changes to Lore are recorded here. The skill follows
 [Semantic Versioning](https://semver.org/). The protocol carries its own
 version, noted with each release.
 
+## 0.2.0 — 2026-11-26
+
+Implements protocol version 0.1.
+
+### Changes
+
+- Adoption converts existing material into a real Lore project
+
 ## 0.1.0 — 2026-11-25
 
 Initial release. Implements protocol version 0.1.

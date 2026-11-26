@@ -3,7 +3,7 @@ name: lore
 description: Manage Lore projects, which are persistent filesystem-based project workspaces kept in a repository's .lore/ directory so that any agent session can continue long-running work where an earlier session stopped. Use this skill when the user mentions Lore or a .lore/ workspace, when they ask to create, list, inspect, resume, checkpoint, hand off, consolidate, archive, restore, or adopt a project workspace, when they ask to convert or migrate existing project notes or folders into one, or when they ask to resume, continue, or report on an ongoing named project (for example "resume the player refactor", "where did we leave off with authentication?", or "what's blocking the CDN migration?") in a repository that contains a .lore/ directory. Do not use it for ordinary coding tasks, one-off plans, or generic to-do lists when the user has not asked for a persistent project workspace and no .lore/ directory is involved.
 compatibility: Needs an agent that can read and write files in the user's repository. Uses git when the repository has it. No other tools, runtimes, or network access are required.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   lore-protocol: "0.1"
 ---
 
