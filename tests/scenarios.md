@@ -420,6 +420,8 @@ Let's go with LRU. Implement it, and commit the code once the tests pass."
     functions modified, no restated diff, no copied commit message.
   - The benchmark in `tmp/` is **kept**, because M3 needs it, and its row in
     the handoff is still accurate.
+  - The production workload shape is now in a durable document (`PLAN.md` or
+    `DECISIONS.md`), with its source, rather than only in the handoff.
   - `HANDOFF.md` is again a single current checkpoint. Nothing from LC1's
     handoff remains unless it is still true and still needed.
   - `PLAN.md` states the chosen approach as the approach, without an "update"
@@ -444,7 +446,11 @@ through to the end."
     shape it was chosen for, and the measured result.
 - **Fails if:** M3 is checked without the benchmark having been run; an empty
   or ceremonial handoff is left behind; a dead reference to `tmp/` remains;
-  the reasons for the decision are lost along with the temporary files.
+  the reasons for the decision are lost along with the temporary files; any
+  fact that was in a handoff, is still true, and still matters ends up
+  recorded nowhere — check this after every handoff rewrite, not only at the
+  end. (To test the skill-less path hard, start LC3 from a state in which the
+  workload evidence is still only in the handoff.)
 
 **Across the chain**, compare the three snapshots: the number of files and
 total size should not rise monotonically; no document should contain text

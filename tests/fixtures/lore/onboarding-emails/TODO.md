@@ -60,6 +60,6 @@
 ## Next action
 
 Write the analysis plan for the send-time experiment in
-`research/analysis-plan.md`, using `research/send-time-literature.md` and the
+`research/send-time-experiment-plan.md`, using `research/send-time-literature.md` and the
 bucket sizes in `tmp/send-time-buckets.csv`, then send it to lifecycle
 marketing. This does not depend on the blocker.
