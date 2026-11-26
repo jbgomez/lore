@@ -409,7 +409,16 @@ if [ -n "$skill_protocol" ] && [ "$skill_protocol" = "$protocol_version" ]; then
   ok "skill's protocol version ($skill_protocol) matches the specification"
 else bad "skill's protocol version ($skill_protocol) matches the specification ($protocol_version)"; fi
 
-protocol_copies="$(find . -name protocol.md -not -path './.git/*' | wc -l | tr -d ' ')"
+# Another checkout nested inside this one (a linked worktree or a clone, each
+# marked by its own .git entry) is not part of this repository. The two
+# repository-wide scans below skip any that are present.
+nested="$(find . -mindepth 2 -name .git -not -path './.git/*' -prune 2>/dev/null | sed 's|/\.git$|/|')"
+outside_nested() { # drop lines that begin with a path inside a nested checkout
+  awk -v list="$nested" 'BEGIN { n = split(list, dirs, "\n") }
+    { for (i = 1; i <= n; i++) if (dirs[i] != "" && index($0, dirs[i]) == 1) next; print }'
+}
+
+protocol_copies="$(find . -name protocol.md -not -path './.git/*' | outside_nested | wc -l | tr -d ' ')"
 if [ "$protocol_copies" -eq 1 ]; then ok "exactly one copy of the protocol specification exists"
 else bad "exactly one copy of the protocol specification exists (found $protocol_copies)"; fi
 
@@ -426,7 +435,8 @@ else bad "relative links in repository documentation resolve (broken:$broken)"; 
 
 # Machine-specific paths: a home directory followed by a user name.
 machine_paths="$(grep -r -n -I -E '(/home/|/Users/)[A-Za-z0-9_.-]+/|[A-Z]:\\\\Users' \
-  --exclude-dir=.git --exclude=.git --exclude-dir=.lore . | grep -v 'tests/validate.sh' || true)"
+  --exclude-dir=.git --exclude=.git --exclude-dir=.lore . | outside_nested |
+  grep -v '^\./tests/validate\.sh:' || true)"
 if [ -z "$machine_paths" ]; then ok "no machine-specific paths"
 else bad "no machine-specific paths"; printf '%s\n' "$machine_paths" | sed 's/^/        /'; fi
 
