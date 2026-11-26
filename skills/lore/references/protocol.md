@@ -263,6 +263,8 @@ and open questions.
   might otherwise return to the old approach — it is recorded once, briefly,
   in `DECISIONS.md`.
 - Unknowns SHOULD be written as open questions, not filled in with guesses.
+  In any document, a value that was inferred rather than given SHOULD be
+  marked as inferred where it is written.
 
 ### 5.3 `TODO.md`
 

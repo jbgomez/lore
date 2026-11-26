@@ -389,6 +389,12 @@ captures something the user required, or would be hard to reconstruct. Keep
 entries to the decision, why, and what follows; add a rejected alternative
 only if it is a tempting one.
 
+Results that are waiting on a decision — a benchmark the user has yet to
+choose from, a comparison not yet settled — are temporary context. Keep them
+in `HANDOFF.md` (or `tmp/`, if they are large), not in the plan. Once the
+decision is made, the results that justify it are recorded with it, briefly,
+and the rest are discarded.
+
 When a decision is superseded, rewrite its entry to state the current
 decision, or remove it. Keep a line about the old one only if forgetting it
 would cause confusion or a repeat of the mistake ("Supersedes the earlier

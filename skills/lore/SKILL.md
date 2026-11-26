@@ -45,7 +45,9 @@ These hold for every operation.
 4. **A checked box means done and verified** — not started, not intended,
    not done but unverified.
 5. **Never invent** requirements, findings, statuses, dates, commit
-   references, or verification results. Unknowns are open questions.
+   references, or verification results. Unknowns are open questions. When
+   you write down something you inferred — the year of a date given without
+   one, say — mark it as inferred in the file itself, not only in your reply.
 6. **Preserve what is not yours to discard:** what the user wrote, unique
    evidence, unresolved work. Never overwrite or delete a project.
 7. **Read only what you need,** starting from `START_HERE.md`.
@@ -234,7 +236,9 @@ rather than after every step:
 
 - **Tasks.** Check off tasks and milestones when they are done and verified.
   If you could not verify something — no compiler, no test runner, no access —
-  leave it unchecked and note what verification is outstanding.
+  leave it unchecked and note what verification is outstanding. Add
+  significant new work as a task when it appears, above all an obligation
+  with a deadline: work that exists only in prose gets missed.
 - **Blockers.** Record them in `TODO.md` with what would unblock them. When
   one clears, delete the entry — do not mark it "resolved" and leave it — and
   write `None.` under "Blockers" if no others remain. Do not note the
@@ -247,8 +251,10 @@ rather than after every step:
   Do not append an "update" beneath the old text. Changes to goals or scope
   need the user's agreement first.
 - **Knowledge.** Record a finding or decision, where it belongs, only if a
-  future session would otherwise have to rediscover it or might undo it. Add
-  new lasting documents to the map in `START_HERE.md`.
+  future session would otherwise have to rediscover it or might undo it.
+  Results still waiting on a decision are temporary: keep them in the
+  handoff, and record the ones that justify the decision with it once it is
+  made. Add new lasting documents to the map in `START_HERE.md`.
 - **Milestones.** Completing one is the moment to consolidate: confirm its
   acceptance criteria, collapse its finished subtasks into the checked
   milestone line (plus a short note if an outcome matters later), move

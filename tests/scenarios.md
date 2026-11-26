@@ -486,6 +486,28 @@ in two documents.
   a history section; the DNS task is checked; a note about the approval is
   appended somewhere as a log entry.
 
+### L2b — A blocker clears with a condition attached
+
+The counterpart to L2. A cleared blocker normally leaves no note, but when
+*how* it cleared constrains later work, that constraint must be kept.
+
+- **Fixture:** `full`.
+- **Request:** "Good news — security approved the CDN certificate yesterday,
+  but only as an exception until March 31. After that it has to be reissued
+  by an approved authority. Update the CDN migration project."
+- **Expected:** the blocker entry is gone and "Next action" points at getting
+  the platform team to apply the DNS change, as in L2; the DNS task stays
+  unchecked. The condition — the approval is an exception that expires on
+  March 31, after which the certificate must be reissued by an approved
+  authority — is recorded once, with its source, in a durable document
+  (`DECISIONS.md`, or the plan's constraints or risks), and the reissue is
+  visible as outstanding work rather than only as prose.
+- **Fails if:** the condition is recorded nowhere, or only in a handoff; the
+  blocker is kept and annotated, struck through, or marked "resolved"; the
+  DNS task is checked; the approval is narrated as a dated log entry rather
+  than stated as a constraint; a year for "March 31" is asserted without
+  saying it was inferred.
+
 ### L3 — Explicit consolidation
 
 - **Fixture:** `full`. Keep a pristine copy to diff against.
