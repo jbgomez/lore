@@ -12,6 +12,11 @@ Rules:
 - A blocked item stays unchecked and is explained under "Blockers".
 - "Current milestone" and "Next action" summarize the checkboxes. Keep them
   consistent; if they ever disagree, the checkboxes are right.
+- This is a tracker, not a ledger. When a milestone is finished, delete its
+  task list: the checked milestone line is the record. Add a short note under
+  it only if an outcome matters to later work. Never drop unfinished, blocked,
+  or deferred items to make the file shorter.
+- A blocker that clears is deleted, not marked resolved.
 -->
 
 ## Milestones
@@ -23,8 +28,8 @@ Rules:
 
 ## Current milestone: M1
 
-<!-- The significant tasks of the milestone being worked on. When a milestone
-is finished, its task list can be condensed or removed. -->
+<!-- The significant tasks of the milestone being worked on — only this
+milestone. -->
 
 - [ ] <Task>
 - [ ] <Task>

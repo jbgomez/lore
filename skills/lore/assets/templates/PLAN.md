@@ -9,6 +9,11 @@ delete the rest; a small project should have a short plan.
 
 Do not track completion here — no checkboxes, no status. That is TODO.md's job.
 Write unknowns as open questions. Do not fill gaps with guesses.
+
+The plan states what is intended now. When a requirement, assumption, or
+approach changes, rewrite the text that states it. Do not append dated
+updates or keep the superseded version; if the reason for a change will
+matter later, record it once in DECISIONS.md.
 -->
 
 ## Overview
@@ -62,5 +67,6 @@ Do not renumber a label once it is in use. -->
 
 ## Risks and open questions
 
-<!-- Known risks, and questions that are not yet answered. Remove a question
-when it is resolved, recording the answer where it belongs. -->
+<!-- Known risks, and questions that are not yet answered. When a question is
+resolved, delete it and put the answer where it belongs — in the section it
+affects, or in DECISIONS.md if the reasoning matters. -->

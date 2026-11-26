@@ -3,24 +3,25 @@
 <!--
 Template guidance — delete every HTML comment before saving.
 
-DECISIONS.md records choices that a future contributor might otherwise
-question, rediscover, or unknowingly reverse. Routine implementation choices
-do not belong here.
+DECISIONS.md holds the decisions currently in force whose reasons a future
+contributor could not get from the code: ones that constrain later work,
+explain a non-obvious tradeoff, record a requirement from the user, or would
+be costly to rediscover. Routine implementation choices do not belong here,
+and this is not a diary.
 
-Append new entries at the end. Do not rewrite earlier entries; if a decision
-changes, add a new entry that supersedes the old one and say so in both.
-Use only the fields that add something.
+Keep entries terse. When a decision is superseded, rewrite or remove its
+entry; keep a line about the old one only if forgetting it would cause
+confusion or a repeated mistake. Labels (D1, D2, …) are not reused.
 -->
 
-## D1: <Short statement of the decision>
+## D1: <The decision, stated as a fact>
 
 **Date:** <YYYY-MM-DD>
 
-**Context:** <The situation and the forces at play.>
+**Why:** <The reason, in a sentence or two. Point to evidence rather than
+reproducing it.>
 
-**Decision:** <What was decided.>
+**Implications:** <What this requires, rules out, or makes harder.>
 
-**Alternatives considered:** <What else was on the table, and why it lost.>
-
-**Consequences:** <What this makes easier, harder, or necessary. Evidence or
-documents that support the decision.>
+**Rejected:** <An alternative someone might be tempted to try again, and why
+it lost. Omit if there is none worth warning about.>

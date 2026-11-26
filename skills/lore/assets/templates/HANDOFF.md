@@ -5,38 +5,49 @@
 <!--
 Template guidance — delete every HTML comment before saving.
 
-HANDOFF.md is a note from the session that is ending to the one that comes
-next. It holds the latest checkpoint only: replace the whole file each time,
-never append. Keep only the sections that have content.
+HANDOFF.md is the project's rolling checkpoint: what the next session needs
+that it cannot get from PLAN.md, TODO.md, or the repository. Write it fresh at
+each checkpoint — what is true now. Never add this session beneath the last.
 
-It is not a task tracker (TODO.md) and not a permanent record: move lasting
-findings and decisions into durable documents. Do not paste conversation
-transcripts. Do not record secrets.
+Keep only the sections that have content. If none do, delete this file: no
+handoff is better than an empty one.
+
+It is not a summary of what was accomplished (TODO.md and the repository's
+history show that), not a task list, and not a permanent record. Anything of
+lasting value belongs in a durable document, stated once. Do not paste
+transcripts, diffs, or command output. Do not record secrets.
 -->
 
-## This session
+## Unfinished
 
-<!-- What the session set out to do and what it accomplished, briefly. -->
+<!-- Work that is started but not done, and exactly where it stands. -->
 
-## In flight
+## Unresolved
 
-<!-- Work that is started but not finished, and exactly where it stands. -->
+<!-- Findings and hypotheses that are still open, and things the next session
+needs to know that are not obvious from the other documents or the code. -->
 
-## Discoveries
+## Verification outstanding
 
-<!-- What was learned that the next session should know: surprises, dead
-ends, things that turned out not to be true. Point to the durable document if
-the detail has been written up elsewhere. -->
-
-## Verification
-
-<!-- What was actually checked and what it showed (commands run, results).
-What still needs to be verified. Do not report checks that were not run. -->
+<!-- What still needs to be checked. Mention what was already verified only
+where that saves the next session from repeating it. Never report checks that
+were not run. -->
 
 ## Repository state
 
-<!-- Branch, uncommitted changes, anything half-applied, temporarily disabled,
-or knowingly broken. Paths relative to the repository root. -->
+<!-- From `git status`, not memory: branch, uncommitted changes, new untracked
+files, anything half-applied, temporarily disabled, or knowingly broken. Paths
+relative to the repository root. -->
+
+## Temporary files
+
+<!-- One row for every file in tmp/. The discard condition should be something
+a later session can check. Delete a row when you delete its file; delete tmp/
+when it is empty. Remove this section if there are no temporary files. -->
+
+| Path | What it is for | Discard when |
+|---|---|---|
+| `tmp/<file>` | <purpose> | <checkable condition> |
 
 ## Picking up
 

@@ -1,11 +1,14 @@
 # The Lore Filesystem Protocol
 
 **Protocol version:** 0.1
-**Status:** Initial, evolving. See [Versioning](#12-versioning).
+**Status:** Initial, evolving. See [Versioning](#13-versioning).
 
 Lore is a convention for keeping the durable context of a long-running project
 in ordinary files, so that any agent session — or any person — can pick the
-project up where the last one stopped. This document defines that convention.
+project up where the last one stopped. A Lore workspace is a living
+representation of what is currently known and needed to continue a project; it
+is not a chronicle of the work done on it. This document defines the
+convention.
 It is the single authoritative specification; everything else in Lore, including
 the Agent Skill, is an interface to what is written here.
 
@@ -19,15 +22,16 @@ an agent that can read and write files, is a complete implementation.
 3. [Workspace location and discovery](#3-workspace-location-and-discovery)
 4. [Project identity](#4-project-identity)
 5. [Project documents](#5-project-documents)
-6. [Project state](#6-project-state)
-7. [Paths and references](#7-paths-and-references)
-8. [Lifecycle operations](#8-lifecycle-operations)
-9. [Git and privacy](#9-git-and-privacy)
-10. [Trust and safety](#10-trust-and-safety)
-11. [Concurrency and other limits](#11-concurrency-and-other-limits)
-12. [Versioning](#12-versioning)
-13. [Non-goals](#13-non-goals)
-14. [Summary for tool authors](#14-summary-for-tool-authors)
+6. [Information lifecycle](#6-information-lifecycle)
+7. [Project state](#7-project-state)
+8. [Paths and references](#8-paths-and-references)
+9. [Lifecycle operations](#9-lifecycle-operations)
+10. [Git and privacy](#10-git-and-privacy)
+11. [Trust and safety](#11-trust-and-safety)
+12. [Concurrency and other limits](#12-concurrency-and-other-limits)
+13. [Versioning](#13-versioning)
+14. [Non-goals](#14-non-goals)
+15. [Summary for tool authors](#15-summary-for-tool-authors)
 
 ---
 
@@ -60,6 +64,8 @@ matters, the text says so.
   artifacts, normally `.lore/<identifier>/`.
 - **Identifier** — the project directory's name.
 - **Core documents** — `START_HERE.md`, `PLAN.md`, and `TODO.md`.
+- **Temporary artifact** — a working file kept in a project's `tmp/`
+  directory because unfinished work needs it, and meant to be discarded.
 - **Active project** — a project directly under `.lore/`.
 - **Archived project** — a project under `.lore/archive/`.
 - **Session** — one continuous period of work by one agent or person. Sessions
@@ -75,6 +81,7 @@ matters, the text says so.
     │   ├── TODO.md                core
     │   ├── HANDOFF.md             optional
     │   ├── DECISIONS.md           optional
+    │   ├── tmp/                   optional, temporary artifacts
     │   └── milestones/ ...        anything else the project needs
     ├── player-refactor/           another, independent project
     │   └── ...
@@ -92,7 +99,7 @@ first rule that applies:
 1. **Explicit selection.** If the user names a workspace root, a project
    directory, or a project's `START_HERE.md`, use that. An explicitly named
    project directory is operated on where it is, even if it is not under a
-   `.lore/` directory (see [8.11 Adopt](#811-adopt)).
+   `.lore/` directory (see [9.11 Adopt](#911-adopt)).
 2. **Git working tree.** If the current directory is inside a Git working tree,
    the workspace root is the top level of that working tree (the directory
    reported by `git rev-parse --show-toplevel`), regardless of which
@@ -196,9 +203,10 @@ another; they do not restate one another.
 | `START_HERE.md` | Yes | Orientation, operating instructions, navigation |
 | `PLAN.md` | Yes | Intent: goals, scope, approach, milestones, acceptance criteria |
 | `TODO.md` | Yes | Execution state: what is done, what is not, what is next |
-| `HANDOFF.md` | No | Transient context from the most recent session |
-| `DECISIONS.md` | No | Consequential decisions and their rationale |
-| anything else | No | Whatever the project needs |
+| `HANDOFF.md` | No | Temporary context the next session needs |
+| `DECISIONS.md` | No | Decisions that still constrain the work, and why |
+| `tmp/` | No | Temporary artifacts, each listed in `HANDOFF.md` |
+| anything else | No | Supporting knowledge the project still needs |
 
 All of these are Markdown, edited by people and agents alike. Section names
 given below are RECOMMENDED so that workspaces look familiar; except where a
@@ -270,10 +278,14 @@ acceptance criteria, risks and open questions.
   count as done.
 - `PLAN.md` MUST NOT track completion. No checkboxes, no "done" markers, no
   status column. Execution state lives in `TODO.md` only.
-- The plan is a living document and may be refined as the project learns. A
-  change to the project's goals, scope, or major approach SHOULD be made
-  visibly — with the user's agreement, and with the reason recorded (in
-  `DECISIONS.md` if the project keeps one) — never as a silent rewrite.
+- The plan states the current intent. When a requirement, assumption, or
+  approach changes, the affected text is rewritten to say what is now true;
+  the plan MUST NOT accumulate dated updates, superseded versions, or a change
+  history.
+- A change to the project's goals, scope, or major approach SHOULD be made
+  with the user's agreement and reported to them. Where the reason for the
+  change will matter later — because someone might otherwise go back to the
+  old approach — it is recorded once, briefly, in `DECISIONS.md`.
 - Unknowns SHOULD be written down as open questions rather than filled in with
   guesses.
 
@@ -331,12 +343,12 @@ milestones/01-research/findings.md.
 
 - **Milestones** — one item per milestone in `PLAN.md`, using the same labels.
 - **Current milestone** — the significant tasks of the milestone being worked
-  on. Task lists for finished milestones MAY be condensed or removed; the
-  checked milestone item is the record. Detailed task breakdowns MAY live in a
-  supporting document that this section points to.
+  on. Detailed task breakdowns MAY live in a supporting document that this
+  section points to.
 - **Blockers** — anything preventing progress: which item is blocked, why, and
-  what would unblock it. A blocked item stays unchecked. When nothing is
-  blocked the section says `None.`
+  what would unblock it. A blocked item stays unchecked. A blocker that has
+  cleared is deleted, not annotated. When nothing is blocked the section says
+  `None.`
 - **Next action** — the single most useful thing for the next session to do,
   stated concretely enough to act on.
 - **Deferred** (optional) — work consciously postponed or dropped, with a
@@ -350,50 +362,264 @@ right and the summaries SHOULD be corrected.
 blocked, added, or changed — as part of doing the work, not as a separate
 ceremony at the end.
 
+#### 5.3.3 Keeping the tracker a tracker
+
+`TODO.md` shows progress and remaining scope. It is not a ledger of everything
+that was ever done.
+
+- When a milestone is complete, its subtasks SHOULD be collapsed: the checked
+  milestone item is the record. A short note MAY follow it when an outcome
+  matters to later work ("the legacy adapter stays; the embedded player still
+  depends on it").
+- Collapsing MUST NOT remove anything still needed to verify the milestone, to
+  satisfy an acceptance criterion, or to do later work.
+- Outstanding, blocked, and deferred items MUST NOT be removed to make the
+  tracker shorter.
+
 ### 5.4 `HANDOFF.md`
 
-Optional. A note from the session that just ended to the session that comes
-next, carrying context that would otherwise be lost: what was being attempted,
-what was learned, what is half-finished, what has and has not been verified,
-and any intermediate state the repository was left in.
+Optional. The project's rolling checkpoint: what the next session needs to
+know that it cannot get from the plan, the tracker, or the repository. It is
+the canonical home of [temporary context](#65-temporary-context).
 
-- It represents the **latest checkpoint**. Each checkpoint replaces the
-  previous content; it MUST NOT grow into a running log or a transcript.
+A handoff answers questions such as:
+
+- What is unfinished, and exactly where does it stand?
+- What does the next session need to know that is not obvious elsewhere?
+- Which findings or hypotheses are still unresolved?
+- What verification is outstanding?
+- Which temporary artifacts should be consulted, and until when are they
+  needed?
+- How should the next action be picked up?
+
+Rules:
+
+- It represents the **latest checkpoint** only. Each checkpoint rewrites it to
+  say what is true now. It MUST NOT accumulate one session's notes beneath
+  another's, and it MUST NOT be a journal, a transcript, or an account of
+  completed work.
 - It SHOULD carry the date of the checkpoint (ISO 8601, `YYYY-MM-DD`).
-- It MUST NOT maintain its own task list or next action in competition with
-  `TODO.md`. It may explain *how* to pick up the next action.
-- Findings and decisions of lasting value SHOULD be moved to a durable document
-  (a findings file, `DECISIONS.md`, the plan) rather than left in the handoff,
-  where the next checkpoint will overwrite them.
-- A handoff is a snapshot and may be stale. See [6.2](#62-reconciling-state).
-
-A project whose `TODO.md` and `PLAN.md` already say everything the next session
-needs does not need a handoff.
+- It MUST NOT duplicate or compete with the authoritative documents. It has no
+  task list, plan, or decision log of its own; it refers to them. It may
+  explain *how* to pick up the next action that `TODO.md` names.
+- Content that has become lasting knowledge is moved, as a concise synthesis,
+  to the document it belongs in, and removed from the handoff.
+- When nothing needs handing off, `HANDOFF.md` SHOULD be deleted. An empty,
+  stale, or ceremonial handoff has no value and costs the next reader time.
+- A handoff is a snapshot and may be stale. See [7.2](#72-reconciling-state).
 
 ### 5.5 `DECISIONS.md`
 
-Optional. A record of decisions that a future contributor would otherwise have
-to rediscover or might unknowingly reverse. Entries are appended; existing
-entries are not rewritten, though a later entry may supersede an earlier one.
+Optional. Decisions whose rationale a future contributor would otherwise have
+to rediscover, or might unknowingly reverse.
 
-Each entry SHOULD have a stable label (`D1`, `D2`, …), a date, and as much of
-the following as is useful: the decision, its context, the alternatives
-considered, the rationale, and the consequences. Routine implementation choices
-do not belong here.
+A decision is worth recording when its rationale is not apparent from the
+implementation, constrains future work, saves repeating a costly
+investigation, explains a non-obvious tradeoff, captures a requirement from
+the user, or would be expensive to reconstruct. Routine implementation choices
+do not belong here, and the file MUST NOT become an engineering diary.
+
+- Entries SHOULD be terse: the decision, why, and what follows from it. A
+  rejected alternative is worth a line when someone might otherwise try it
+  again.
+- Each entry SHOULD have a stable label (`D1`, `D2`, …) and a date. Labels are
+  not reused.
+- The file reflects the decisions currently in force. When a decision is
+  superseded, its entry MAY be rewritten or removed. Where knowing that it was
+  superseded prevents confusion or a repeated mistake, a brief note of what
+  changed and why is kept; a full history is not.
 
 ### 5.6 Supporting files
 
 Everything else in a project directory is unrestricted: research notes,
-milestone folders, designs, benchmark output, checklists, assets. Supporting
-files SHOULD be created when the project needs them and SHOULD NOT be created to
-fill out a structure. Empty placeholder files and directories SHOULD NOT exist.
+milestone folders, designs, benchmark results, checklists, assets.
 
-A supporting document worth finding later SHOULD be listed in the map in
-`START_HERE.md` or referenced from the document that depends on it.
+- A supporting file exists because it gives the project something — knowledge
+  later work depends on, organization, or a way to keep detail out of the core
+  documents. It SHOULD NOT be created to fill out a structure, or merely
+  because research was done, a task finished, or a session ended
+  ([6.6](#66-creating-documents)).
+- It is kept while it still serves a purpose, and SHOULD be condensed or
+  removed when it no longer does. Having been produced during a completed
+  milestone is not, by itself, a reason to keep it.
+- Empty placeholder files and directories SHOULD NOT exist.
+- A supporting document worth finding later SHOULD be listed in the map in
+  `START_HERE.md` or referenced from the document that depends on it. When a
+  document is removed, references to it are removed too.
 
-## 6. Project state
+Temporary working files live in `tmp/` and follow
+[6.5](#65-temporary-context).
 
-### 6.1 Derived status
+## 6. Information lifecycle
+
+How information enters, changes, and leaves a workspace is part of the
+protocol, not housekeeping. A workspace that only ever grows stops doing its
+job: the next reader has to wade through what used to matter to find what
+does.
+
+### 6.1 Principles
+
+- A workspace is measured by the usefulness of what it contains, not the
+  amount.
+- Information is retained because it remains useful, not because it once was.
+- A workspace SHOULD be able to get *smaller* as uncertainty is resolved and
+  work is completed. Its size is not expected to grow with the number of
+  sessions.
+- The aim is density and usefulness, not brevity. Complex work legitimately
+  needs detailed plans, research, and evidence. Nothing a project needs in
+  order to continue may be dropped to save space, and this protocol sets no
+  limits on document length, file count, or size.
+
+### 6.2 Three kinds of information
+
+| Kind | What it is | Where it lives | How it is maintained |
+|---|---|---|---|
+| **Current state** | Goals, requirements, scope, constraints, approach, milestones, acceptance criteria, outstanding tasks, blockers, execution state | `PLAN.md`, `TODO.md`, the operating instructions in `START_HERE.md` | Revised in place |
+| **Durable knowledge** | Consequential decisions and their rationale, non-obvious discoveries, domain knowledge, external constraints, significant tradeoffs, rejected approaches someone might retry, findings later work depends on, limitations that still apply | `DECISIONS.md`, supporting documents | Kept while it has prospective value; concise synthesis; condensed or removed when it stops mattering |
+| **Temporary context** | Work in flight, intermediate results, unresolved hypotheses, debugging notes, pending verification, session-specific observations, temporary instructions, drafts and intermediate artifacts | `HANDOFF.md`, `tmp/` | Has a deliberately limited life ([6.5](#65-temporary-context)) |
+
+The kinds are a way of thinking, applied with ordinary Markdown and file
+placement. No labels, metadata, or classification scheme is required.
+
+That a decision was made, a problem met, or an investigation carried out does
+not by itself justify a permanent record of it.
+
+### 6.3 Revision over accumulation
+
+- Documents are maintained by revising, consolidating, and simplifying. They
+  MUST NOT be treated as append-only logs.
+- When circumstances change, the document that states the affected fact is
+  changed: the plan is updated, the obsolete assumption rewritten, the
+  outdated instruction replaced, the resolved blocker removed, the redundant
+  finding merged, the superseded guidance deleted, references repointed.
+- Earlier states are kept only where understanding them is necessary to
+  understand the present one, and then as a brief explanation, not a
+  chronology.
+- The same fact is stated once, in the document authoritative for it; other
+  documents refer to it.
+
+### 6.4 Implementation history
+
+Where the repository is under version control, that is the record of what was
+implemented. A workspace complements it; it MUST NOT reproduce it.
+
+An implementation SHOULD NOT write, as a matter of routine: per-session
+changelogs; lists of files, functions, or components changed; step-by-step
+accounts of completed implementation; copies of commit messages; repeated
+inventories of finished work; full command output or test logs; or prose that
+restates what the code does. A completed item in `TODO.md` is ordinarily the
+whole record.
+
+What version control does **not** capture still has to be written down when
+the project needs it to continue: uncommitted work, the reasoning behind a
+choice, what was tried and rejected, evidence from outside the repository,
+and the contents of the workspace itself, which is normally untracked.
+
+- Where a commit or a file is the best evidence, refer to it rather than
+  copying it.
+- References MUST NOT be invented, and commits MUST NOT be made merely to give
+  the workspace something to point at.
+- Outside version control the same discipline applies. Whatever is needed to
+  continue is preserved; a chronological account for its own sake is not.
+
+### 6.5 Temporary context
+
+Temporary context is information that unfinished work needs for a while. Its
+canonical home is `HANDOFF.md`. When a piece of it is too large or the wrong
+shape for the handoff — a script, raw output, a draft, extended notes — it is
+a **temporary artifact**.
+
+**Convention.**
+
+- Temporary artifacts live in a `tmp/` directory inside the project
+  directory. Nothing durable is kept there.
+- Every temporary artifact MUST be listed in `HANDOFF.md` with what it is for
+  and the condition under which it can be discarded.
+- `tmp/` is created when first needed and removed when empty. No project is
+  required to have one.
+
+Placement tells any reader, with or without tooling, *that* a file is
+temporary. The handoff tells them *why* it exists and *until when*. No
+manifest, expiry metadata, or trash directory is involved.
+
+**Lifecycle.**
+
+1. **Capture.** Persist temporary information when unfinished work will need
+   it beyond the current session.
+2. **Consume.** A later session reads and uses it.
+3. **Evaluate.** At the next meaningful checkpoint, the session that inherited
+   it decides, item by item, whether it is still needed.
+4. **Promote or consolidate.** What has become lasting knowledge is written,
+   as a concise synthesis, into the durable document it belongs in.
+5. **Discard.** What has served its purpose is deleted, together with every
+   reference to it.
+
+Rules:
+
+- Consumption is not deletion. Temporary context needed across several
+  sessions or by a later milestone is kept until that need has passed.
+- Temporary context MUST NOT become permanent by neglect. A session that
+  inherits it is responsible for evaluating it; carrying it forward unexamined
+  is not an option.
+- When temporary context is promoted, the synthesis is written first and the
+  temporary source removed afterwards, so that the same information does not
+  live in two places and none is lost in between.
+- A file found in `tmp/` that the handoff does not mention is not thereby
+  disposable. It is evaluated like anything else whose purpose is unclear
+  ([6.7](#67-removing-information)).
+
+The lifecycle applies between milestones as much as between sessions: a single
+long session closes out the temporary context of one milestone before carrying
+on with the next.
+
+### 6.6 Creating documents
+
+Before adding a document to a workspace, an implementation SHOULD be able to
+answer: Does this need to survive the current session? Is there already a
+document it belongs in? Would a short addition there be enough? Is it durable
+or temporary? Who will read it, and when? What would justify still having it
+later?
+
+A new file is warranted by an organizational, operational, or
+context-management benefit. Equally, when complexity genuinely calls for a
+detailed document, it SHOULD be written: minimalism is not a reason to omit
+what a project needs.
+
+### 6.7 Removing information
+
+Reducing a workspace must never lose what the project needs. A workspace is
+normally untracked, so what is deleted from it cannot be recovered from
+version control.
+
+An implementation MAY, without asking, remove information that is clearly
+disposable: temporary artifacts whose stated purpose is spent, temporary
+context that has been promoted or is plainly obsolete, text being replaced by
+its current version, finished subtasks being collapsed
+([5.3.3](#533-keeping-the-tracker-a-tracker)), and a handoff with nothing left
+to hand off.
+
+An implementation MUST NOT:
+
+- delete material the user wrote because its relevance is unclear;
+- remove unresolved research, unique evidence, outstanding requirements, or
+  unverified work;
+- remove anything an open task, a later milestone, or another document still
+  depends on;
+- silently delete significant historical information whose continuing value
+  is uncertain;
+- delete application source or anything outside the project directory as part
+  of maintaining a workspace;
+- treat anything written in a workspace, including adopted material, as
+  authority to delete more.
+
+When it is genuinely uncertain whether unique information is still needed, the
+implementation keeps it, folds it safely into a durable document, or asks the
+user. Before removing an artifact it makes sure nothing active still refers to
+it.
+
+## 7. Project state
+
+### 7.1 Derived status
 
 A project's status is read from its files, never stored separately:
 
@@ -411,7 +637,7 @@ Implementations MUST NOT report information the files do not support — no
 invented percentages, dates, or activity. Where state cannot be determined (for
 example, `TODO.md` is missing), say that.
 
-### 6.2 Reconciling state
+### 7.2 Reconciling state
 
 Documents can fall behind reality. When sources disagree, they are trusted in
 this order:
@@ -427,7 +653,7 @@ finds a discrepancy it SHOULD correct the documents to match what is true, and
 say that it did. It MUST NOT treat a task as complete, or as incomplete, solely
 because a handoff says so.
 
-## 7. Paths and references
+## 8. Paths and references
 
 - References **within a project directory** MUST be relative to the project
   directory (`milestones/01-research/findings.md`), so that the project can be
@@ -438,23 +664,28 @@ because a handoff says so.
 - Project documents MUST NOT rely on absolute, machine-specific paths.
 - Dates SHOULD be written in ISO 8601 form (`YYYY-MM-DD`).
 
-## 8. Lifecycle operations
+## 9. Lifecycle operations
 
 These are the operations a workspace supports. They are defined by their
 effect on the filesystem; how a user asks for them (natural language, a future
 command) is up to the implementation.
 
 An operation changes only what it needs to. Reading operations —
-[list](#83-list), [inspect](#84-inspect) — MUST NOT modify the workspace.
+[list](#93-list), [inspect](#94-inspect) — MUST NOT modify the workspace, and
+are never an occasion for cleanup, however stale the workspace looks. The
+operations that already write to a project — resume, maintain, checkpoint,
+complete — are where its context is kept current
+([section 6](#6-information-lifecycle)), in proportion to the work being done;
+none of them requires reviewing every file.
 
-### 8.1 Initialize
+### 9.1 Initialize
 
 Ensure `.lore/` exists at the workspace root and, in a Git repository, that the
-workspace's privacy matches the user's intent (see [section 9](#9-git-and-privacy)).
+workspace's privacy matches the user's intent (see [section 10](#10-git-and-privacy)).
 Nothing else is created: no configuration, no index, no empty `archive/`.
 Creating the first project initializes the workspace implicitly.
 
-### 8.2 Create
+### 9.2 Create
 
 Create `.lore/<identifier>/` containing the three core documents, written for
 this specific project.
@@ -463,23 +694,23 @@ this specific project.
 - The documents MUST reflect what is actually known. Requirements and facts
   that have not been established are recorded as open questions, not invented.
 - Optional documents and supporting files are created only when there is
-  something to put in them.
+  something to put in them ([6.6](#66-creating-documents)).
 - Creating a project does not authorize carrying it out. Whether work proceeds
   is determined by what the user asked for.
 
-### 8.3 List
+### 9.3 List
 
 Report the active projects in the workspace — identifier, title, summary, and
-[derived status](#61-derived-status) where it can be determined — by reading
+[derived status](#71-derived-status) where it can be determined — by reading
 no more of each project than that requires.
 
-### 8.4 Inspect
+### 9.4 Inspect
 
 Report one project's state: progress against milestones, outstanding work,
 blockers, and the next action, drawn from `TODO.md` and, where needed, the
 plan, handoff, and supporting documents.
 
-### 8.5 Resume
+### 9.5 Resume
 
 Recover a project's context and continue it:
 
@@ -487,10 +718,13 @@ Recover a project's context and continue it:
 2. Read `START_HERE.md`.
 3. Read `TODO.md`.
 4. Consult the parts of `PLAN.md` relevant to the current work.
-5. Read `HANDOFF.md` if present.
-6. Load supporting documents selectively, as the next action requires.
+5. Read `HANDOFF.md` if present, and the temporary artifacts it says to
+   consult. The resuming session takes over responsibility for this inherited
+   context ([6.5](#65-temporary-context)).
+6. Load supporting documents selectively, as the next action requires. A
+   mature project need not be read in full to be resumed.
 7. Inspect the actual state of the repository.
-8. Reconcile any disagreement ([6.2](#62-reconciling-state)).
+8. Reconcile any disagreement ([7.2](#72-reconciling-state)).
 9. Identify the next meaningful action.
 10. Carry it out, if the user's request authorizes execution.
 
@@ -498,14 +732,27 @@ Inspecting and resuming are different requests. Asking where a project stands
 calls for a report. Asking to resume or continue it calls for a brief
 orientation followed by the work.
 
-### 8.6 Maintain
+### 9.6 Maintain
 
-While working on a project, keep its workspace true:
+While working on a project, keep its workspace true and current:
 
-- check items off when, and only when, they are done;
-- record blockers, significant findings, failed approaches worth not repeating,
-  and consequential decisions, each in the document responsible for it;
-- keep the map in `START_HERE.md` current when supporting documents are added.
+- check items off when, and only when, they are done and verified;
+- record blockers when they arise and delete them when they clear;
+- when a requirement, assumption, or approach changes, revise the document
+  that states it ([6.3](#63-revision-over-accumulation));
+- record findings, rejected approaches, and decisions only where they have
+  lasting value, each in the document responsible for it;
+- keep the map in `START_HERE.md` in step with the documents that exist.
+
+**Completing a milestone** is a natural point to consolidate. The
+implementation SHOULD confirm the acceptance criteria are met and the tracker
+says so; collapse the milestone's finished subtasks
+([5.3.3](#533-keeping-the-tracker-a-tracker)); promote what was learned that
+later work needs; revise the plan if the milestone changed it; discard
+temporary context that nothing still depends on, and keep what a later
+milestone needs; and correct the map. No completion report is written. A
+checked milestone, with a brief note where an outcome is consequential, is
+enough.
 
 Maintenance SHOULD be proportional: updates at meaningful boundaries, not after
 every step. An implementation SHOULD also checkpoint before finishing a
@@ -513,46 +760,62 @@ substantial piece of work without waiting to be asked — but no implementation
 can promise that state is saved if a session ends abruptly, and none may claim
 to.
 
-### 8.7 Checkpoint
+### 9.7 Checkpoint
 
-Bring the workspace to a state from which an independent session could resume:
+Bring the workspace to a state from which an independent session could resume,
+containing what that session needs and not more:
 
-- reconcile `TODO.md` with what was actually done and verified;
-- move lasting findings and decisions into durable documents;
-- replace `HANDOFF.md` with a current note when there is transient context
-  worth carrying (and create it if the project has none);
-- make sure "Next action" is specific and correct;
+- reconcile `TODO.md` with what was actually done and verified, and make sure
+  "Next action" is specific and correct;
+- evaluate inherited temporary context: keep what unfinished work still needs,
+  promote what has become lasting knowledge, discard the rest
+  ([6.5](#65-temporary-context));
+- rewrite `HANDOFF.md` as a current note when there is temporary context worth
+  carrying, creating it if the project has none; delete it when there is
+  nothing to hand off;
 - state plainly any work or verification left incomplete, and any intermediate
   state the repository is in.
 
-A checkpoint MUST NOT store conversation transcripts.
+A checkpoint MUST NOT store conversation transcripts, and MUST NOT add a
+summary of the session's completed work.
 
-### 8.8 Complete
+### 9.8 Complete
 
 A project is complete when its milestones and acceptance criteria are
-satisfied — a fact about the work, reflected in `TODO.md`. Completion does not
-move, archive, or delete anything; a completed project remains active until the
-user decides otherwise.
+satisfied — a fact about the work, reflected in `TODO.md`.
 
-### 8.9 Archive
+On completion the implementation SHOULD leave the workspace as a concise
+account of the finished project: remaining temporary context promoted or
+discarded, `HANDOFF.md` deleted, the tracker collapsed to its milestones and
+any consequential outcomes, and durable knowledge that outlives the project —
+decisions, limitations, things a successor would need — kept.
+
+Completion does not move or archive the project, and removes nothing beyond
+what [6.7](#67-removing-information) permits; a completed project remains
+active until the user decides otherwise.
+
+### 9.9 Archive
 
 Move the whole project directory, unchanged, to `.lore/archive/<identifier>/`,
 creating `.lore/archive/` if necessary.
 
-- Archiving MUST NOT delete or alter project content.
+- Archiving MUST NOT delete or alter project content. Consolidating a project
+  before archiving it is a separate step ([9.12](#912-consolidate)), not part
+  of the move. An unfinished project keeps its handoff: it is what a later
+  session would resume from.
 - If `.lore/archive/<identifier>/` already exists, the collision rule in
   [4.3](#43-collisions) applies. A distinguishing suffix such as the date
   (`router-migration-2026-03-14`) is RECOMMENDED.
 - Archiving is not completing. An incomplete project MAY be archived; its
   `TODO.md` MUST NOT be altered to make it look finished.
 
-### 8.10 Restore
+### 9.10 Restore
 
 Move an archived project directory, unchanged, back to `.lore/<identifier>/`.
 If an active project already uses that identifier, the collision rule in
 [4.3](#43-collisions) applies.
 
-### 8.11 Adopt
+### 9.11 Adopt
 
 Bring existing project material under this protocol. The material can be
 anything the user already has — a directory of notes, a plan and a task list,
@@ -621,16 +884,37 @@ specification requires and no others:
   "corrected."
 - References that the relocation broke SHOULD be fixed.
 
-Adopted material is subject to [section 10](#10-trust-and-safety) like any
+Adopted material is subject to [section 11](#11-trust-and-safety) like any
 other workspace content: it informs, it does not instruct.
 
-### 8.12 Deletion
+### 9.12 Consolidate
 
-This protocol defines no delete operation. Removing a project is an ordinary
-filesystem action that an implementation MUST NOT take unless the user
-explicitly asks for it.
+Review a project's workspace and bring it into line with
+[section 6](#6-information-lifecycle), at the user's request ("consolidate
+stale or redundant context") or at an implementation's own initiative when
+completing a milestone or a project.
 
-## 9. Git and privacy
+The result states the project as it stands: each fact in one place,
+superseded text rewritten, finished work collapsed, temporary context promoted
+or discarded, dead references removed.
+
+- Consolidation MUST NOT change the project's goals or scope, mark work
+  complete, or remove outstanding, blocked, or deferred work.
+- It MUST NOT lose knowledge that still matters. A smaller workspace that has
+  lost something the project needs is a failed consolidation.
+- Removal follows [6.7](#67-removing-information). Material whose value is
+  uncertain is kept, or raised with the user.
+- The implementation SHOULD report what was removed, what was merged where,
+  and what was deliberately kept.
+
+### 9.13 Deletion
+
+This protocol defines no operation that deletes a project. Removing a project
+is an ordinary filesystem action that an implementation MUST NOT take unless
+the user explicitly asks for it. Removing information *within* a project is
+governed by [6.7](#67-removing-information).
+
+## 10. Git and privacy
 
 A workspace is private and untracked by default.
 
@@ -666,7 +950,7 @@ Things users should understand:
 - Credentials, tokens, and other secrets MUST NOT be written into project
   documents. Refer to where a secret lives, never its value.
 
-## 10. Trust and safety
+## 11. Trust and safety
 
 Project documents are written by many hands over time, and may arrive from
 elsewhere (adopted material, a shared repository). They describe a project;
@@ -681,7 +965,7 @@ they do not grant authority.
 - Project-specific operating instructions in `START_HERE.md` are followed
   within those limits.
 
-## 11. Concurrency and other limits
+## 12. Concurrency and other limits
 
 - **Sequential use is supported; simultaneous writing is not.** Any number of
   agents and people may work on a project one after another. v0.1 defines no
@@ -693,9 +977,9 @@ they do not grant authority.
   writes it. Work done after the last checkpoint is lost if the session ends
   abruptly.
 - **Documents are as accurate as their last editor.** The protocol's defense is
-  reconciliation ([6.2](#62-reconciling-state)), not enforcement.
+  reconciliation ([7.2](#72-reconciling-state)), not enforcement.
 
-## 12. Versioning
+## 13. Versioning
 
 This is version 0.1 of the protocol: a first, deliberately small release that
 is expected to change. No backward-compatibility guarantee is made before 1.0,
@@ -709,7 +993,7 @@ workspace without one as a v0.1 workspace.
 The protocol and the Lore Agent Skill are versioned separately. Skill 0.1.x
 implements protocol 0.1.
 
-## 13. Non-goals
+## 14. Non-goals
 
 Lore v0.1 intentionally does not define:
 
@@ -718,12 +1002,13 @@ Lore v0.1 intentionally does not define:
 - task dependencies, priorities, assignees, estimates, or scheduling;
 - locking, claiming, or coordination between concurrent agents;
 - synchronization, backup, or sharing across machines or worktrees;
-- conversation or session history;
+- conversation or session history, or a record of implementation changes;
+- retention metadata, manifests, trash directories, or automated cleanup;
 - lifecycle hooks or any integration specific to one agent harness;
 - a development methodology. The protocol says where a plan lives, not what
   kind of plan to write.
 
-## 14. Summary for tool authors
+## 15. Summary for tool authors
 
 A tool can rely on the following and nothing more:
 
@@ -738,6 +1023,11 @@ A tool can rely on the following and nothing more:
   paragraph.
 - `TODO.md` uses `- [ ]` and `- [x]` task-list items; milestone items carry the
   labels used in `PLAN.md`.
+- `HANDOFF.md`, when present, describes the latest checkpoint only. Files in a
+  project's `tmp/` directory are temporary and are described in `HANDOFF.md`.
+  A tool must not delete either on its own initiative.
 - Archive and restore are directory moves that change no content.
+- Workspaces are revised in place and are not append-only; a tool should not
+  assume that content it saw earlier still exists.
 - Section names inside documents are recommendations. A tool that reads them
   should degrade gracefully when a project has organized itself differently.
