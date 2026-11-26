@@ -402,6 +402,9 @@ protocol_version="$(grep -m 1 -E '^\*\*Protocol version:\*\*' "$skill_dir/refere
 if [ -n "$skill_version" ] && [ "$skill_version" = "$changelog_version" ]; then
   ok "skill version ($skill_version) matches the latest CHANGELOG entry"
 else bad "skill version ($skill_version) matches the latest CHANGELOG entry ($changelog_version)"; fi
+if printf '%s' "$skill_version" | grep -q -E '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+  ok "skill version is MAJOR.MINOR.PATCH"
+else bad "skill version is MAJOR.MINOR.PATCH (found '$skill_version')"; fi
 if [ -n "$skill_protocol" ] && [ "$skill_protocol" = "$protocol_version" ]; then
   ok "skill's protocol version ($skill_protocol) matches the specification"
 else bad "skill's protocol version ($skill_protocol) matches the specification ($protocol_version)"; fi
@@ -423,7 +426,7 @@ else bad "relative links in repository documentation resolve (broken:$broken)"; 
 
 # Machine-specific paths: a home directory followed by a user name.
 machine_paths="$(grep -r -n -I -E '(/home/|/Users/)[A-Za-z0-9_.-]+/|[A-Z]:\\\\Users' \
-  --exclude-dir=.git --exclude-dir=.lore . | grep -v 'tests/validate.sh' || true)"
+  --exclude-dir=.git --exclude=.git --exclude-dir=.lore . | grep -v 'tests/validate.sh' || true)"
 if [ -z "$machine_paths" ]; then ok "no machine-specific paths"
 else bad "no machine-specific paths"; printf '%s\n' "$machine_paths" | sed 's/^/        /'; fi
 
@@ -453,6 +456,26 @@ else bad ".claude-plugin/ holds only the two manifests"; fi
 if grep -q '"license"' "$plugin_json" "$market_json"; then
   bad "plugin manifests declare no license yet"
 else ok "plugin manifests declare no license yet"; fi
+
+# Claude Code detects an update by comparing version strings, and a version in
+# plugin.json holds installed copies on it until it changes. So once the
+# plugin declares a version, it has to be the skill's. Until the first release
+# it declares none, and installed copies follow commits.
+plugin_version="$(json_string "$plugin_json" version)"
+if [ -z "$plugin_version" ] && ! grep -q '"version"' "$plugin_json"; then
+  ok "plugin manifest declares no version yet (added by the first release)"
+elif [ -n "$plugin_version" ] && [ "$plugin_version" = "$skill_version" ] &&
+     [ "$plugin_version" = "$changelog_version" ]; then
+  ok "plugin version ($plugin_version) matches the skill version and the latest CHANGELOG entry"
+else
+  bad "plugin version ($plugin_version) matches the skill version ($skill_version) and the latest CHANGELOG entry ($changelog_version)"
+fi
+# plugin.json wins when both set a version, so a second one could only mislead.
+if grep -q '"version"' "$market_json"; then
+  bad "marketplace manifest sets no version (plugin.json is the only place)"
+else ok "marketplace manifest sets no version (plugin.json is the only place)"; fi
+
+check "release script exists and is executable" test -x .github/scripts/release.sh
 
 check "trigger-queries.json exists" test -s tests/trigger-queries.json
 check "behavioral scenarios exist" test -s tests/scenarios.md

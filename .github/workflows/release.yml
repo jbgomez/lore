@@ -1,0 +1,103 @@
+name: Release
+
+# On a push to main, release a new version of the skill when anything under
+# skills/ or .claude-plugin/ changed since the last release tag. The decision
+# and the file edits are made by .github/scripts/release.sh, which can be run
+# locally; this workflow validates, commits, tags, and records the release.
+#
+# The release commit is pushed with GITHUB_TOKEN, and pushes made with that
+# token do not start workflow runs, so this workflow does not retrigger
+# itself. The commit message also carries a skip marker, and the script
+# ignores a release commit at HEAD, in case the token is ever replaced.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      level:
+        description: "Version bump. 'auto' reads 'Release: minor|major' lines from the commits since the last release, and defaults to patch."
+        type: choice
+        default: auto
+        options: [auto, patch, minor, major]
+
+permissions: {}
+
+# One release at a time. A run that loses a race with a newer push fails
+# without tagging, and the run for the newer push releases everything.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # push the release commit and tag; create the release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0 # full history and tags, to find the last release
+
+      - name: Decide and apply the version
+        id: prepare
+        env:
+          LEVEL: ${{ inputs.level || 'auto' }}
+        run: .github/scripts/release.sh --level "$LEVEL"
+
+      - name: Validate
+        if: steps.prepare.outputs.release == 'true'
+        run: tests/validate.sh
+
+      - name: Commit, tag, and push
+        if: steps.prepare.outputs.release == 'true'
+        env:
+          VERSION: ${{ steps.prepare.outputs.version }}
+          TAG: ${{ steps.prepare.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add skills/lore/SKILL.md .claude-plugin/plugin.json CHANGELOG.md
+          if ! git diff --cached --quiet; then
+            git commit -m "Release $VERSION" \
+              -m "Version and changelog updated by the release workflow. [skip ci]"
+          fi
+          git tag -a "$TAG" -m "Lore $VERSION"
+          # Commit and tag land together or not at all. Never forced.
+          git push --atomic origin HEAD:refs/heads/main "refs/tags/$TAG"
+
+      # Also runs when no release was due, so that a tag whose release could
+      # not be created earlier still gets one.
+      - name: Record the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+          TAG: ${{ steps.prepare.outputs.tag }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "Tag $TAG is not on the remote; nothing to record."
+            exit 0
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+          .github/scripts/release.sh --notes "$VERSION" > "$RUNNER_TEMP/release-notes.md"
+          gh release create "$TAG" --verify-tag --title "Lore $VERSION" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
+
+      - name: Summary
+        env:
+          RELEASE: ${{ steps.prepare.outputs.release }}
+          REASON: ${{ steps.prepare.outputs.reason }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          if [ "$RELEASE" = "true" ]; then
+            echo "Released $VERSION ($REASON)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No release: $REASON. Current version is $VERSION." >> "$GITHUB_STEP_SUMMARY"
+          fi

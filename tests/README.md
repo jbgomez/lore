@@ -52,11 +52,14 @@ Requires only `bash` and standard POSIX tools. It checks:
   session logs, progress reports, or changelogs. (Two fixtures are
   deliberate exceptions: one is missing its plan, and one is cluttered on
   purpose as the input for the consolidation scenarios.)
-- **Repository** — skill, changelog, and protocol versions agree; there is
-  exactly one copy of the specification; documentation links resolve; no
-  machine-specific paths; no license has been applied prematurely; the
-  Claude Code plugin manifests exist, name the skill, and point at the
-  repository root.
+- **Repository** — skill, changelog, and protocol versions agree, and the
+  skill version is `MAJOR.MINOR.PATCH`; there is exactly one copy of the
+  specification; documentation links resolve; no machine-specific paths; no
+  license has been applied prematurely; the Claude Code plugin manifests
+  exist, name the skill, and point at the repository root; once the plugin
+  manifest declares a version it equals the skill version and the newest
+  changelog entry, and the marketplace manifest declares none; the release
+  script is present.
 
 The reference validator from the Agent Skills project can be run in addition:
 
@@ -68,6 +71,24 @@ uvx --from "git+https://github.com/agentskills/agentskills#subdirectory=skills-r
 It requires Python 3.11+ and network access, and its maintainers describe it
 as a demonstration library, so it is an optional cross-check rather than part
 of `validate.sh`.
+
+### The release script
+
+```sh
+tests/test-release.sh
+```
+
+Tests `.github/scripts/release.sh`, which chooses each release's version and
+edits the files that carry it (the process is described in the main README).
+The test copies the repository into a throwaway Git repository and drives the
+script through each case: the first release of a version that has no tag, a
+release commit and a documentation-only change that release nothing, patch,
+minor, and major bumps chosen by default, by commit message, and explicitly,
+and a version written by hand. It runs `validate.sh` on the results and
+confirms the protocol version is never changed. It requires `git` as well as
+`bash` and POSIX tools. Add `-v` to see what the script reports in each case.
+
+Both scripts run in GitHub Actions on every push and pull request.
 
 ## Behavioral evaluation
 
