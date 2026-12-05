@@ -5,17 +5,21 @@
 <!--
 Template guidance — delete every HTML comment before saving.
 
+Use the actual current date from your environment for Checkpoint; omit the
+date line if unavailable rather than guessing.
+
 HANDOFF.md is the project's rolling checkpoint: what the next session needs
 that it cannot get from PLAN.md, TODO.md, or the repository. Write it fresh at
 each checkpoint — what is true now. Never add this session beneath the last.
 
-Keep only the sections that have content. If none do, delete this file: no
-handoff is better than an empty one.
+Keep only the sections that have content. If none do, delete this file and
+remove its row from START_HERE.md's map: no handoff is better than an empty one.
 
 It is not a summary of what was accomplished (TODO.md and the repository's
 history show that), not a task list, and not a permanent record. Anything of
 lasting value belongs in a durable document, stated once. Do not paste
-transcripts, diffs, or command output. Do not record secrets.
+transcripts, diffs, or command output. Do not record secrets (redact raw logs
+before placing them in tmp/).
 -->
 
 ## Unfinished
@@ -35,9 +39,11 @@ were not run. -->
 
 ## Repository state
 
-<!-- From `git status`, not memory: branch, uncommitted changes, new untracked
-files, anything half-applied, temporarily disabled, or knowingly broken. Paths
-relative to the repository root. -->
+<!-- From `git status` (never from memory) when in Git: branch, uncommitted
+changes (distinguishing this project's changes from unrelated edits), new
+untracked files, anything half-applied or knowingly broken. Outside Git, note
+modified or half-applied files from the actual filesystem. Paths relative to
+the workspace root. -->
 
 ## Temporary files
 

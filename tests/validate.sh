@@ -72,12 +72,14 @@ physical() {
 }
 
 # Print in-file anchor links ("](#slug)") of a Markdown file whose slug does
-# not match any heading in that file, using GitHub's slug rules.
+# not match any heading in that file, using GitHub's slug rules (ignoring fenced code blocks).
 unresolved_anchors() {
   local file="$1" slugs
-  slugs="$(grep -E '^#{1,6} ' "$file" | sed -E 's/^#{1,6} //' |
+  slugs="$(awk '/^```/ {fence = !fence; next} !fence {print}' "$file" |
+    grep -E '^#{1,6} ' | sed -E 's/^#{1,6} //' |
     tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9 -]//g; s/ /-/g')"
-  grep -o '](#[^)]*)' "$file" | sed -e 's/^](#//' -e 's/)$//' | sort -u |
+  awk '/^```/ {fence = !fence; next} !fence {print}' "$file" |
+    grep -o '](#[^)]*)' | sed -e 's/^](#//' -e 's/)$//' | sort -u |
     while IFS= read -r anchor; do
       printf '%s\n' "$slugs" | grep -q -x -F -- "$anchor" || printf '%s\n' "$anchor"
     done
@@ -160,17 +162,23 @@ if grep -r -n -E '\.\./[A-Za-z0-9_.]' "$skill_dir" >/dev/null 2>&1; then
   bad "no parent-directory path references in the skill"
 else ok "no parent-directory path references in the skill"; fi
 
-for ref in references/protocol.md references/workflows.md; do
+for ref in references/protocol.md references/workflows.md references/adopt.md; do
   check "$ref exists" test -f "$skill_dir/$ref"
   if grep -q "($ref)" "$skill_md"; then ok "SKILL.md links to $ref"
   else bad "SKILL.md links to $ref"; fi
+done
+
+for ref in references/workflows.md references/adopt.md; do
+  ref_lines="$(wc -l < "$skill_dir/$ref" | tr -d ' ')"
+  if [ "$ref_lines" -le 500 ]; then ok "$ref fits within 500 lines ($ref_lines)"
+  else bad "$ref fits within 500 lines ($ref_lines)"; fi
 done
 
 for doc in START_HERE PLAN TODO HANDOFF DECISIONS; do
   check "template assets/templates/$doc.md is bundled" test -s "$skill_dir/assets/templates/$doc.md"
 done
 
-for doc in SKILL.md references/protocol.md references/workflows.md; do
+for doc in SKILL.md references/protocol.md references/workflows.md references/adopt.md; do
   dangling="$(unresolved_anchors "$skill_dir/$doc" | tr '\n' ' ')"
   if [ -z "$dangling" ]; then ok "$doc: in-file anchors resolve"
   else bad "$doc: in-file anchors resolve (dangling: $dangling)"; fi
@@ -280,6 +288,9 @@ validate_project() {
       bad "$dir: TODO.md uses only '[ ]' and '[x]'"
     else ok "$dir: TODO.md uses only '[ ]' and '[x]'"; fi
     check "$dir: TODO.md states a next action" grep -q -i '^## Next action' "$todo"
+    if awk '/^## Deferred/{on=1;next} /^## /{on=0} on' "$todo" | grep -q -E '^\s*- \[[ xX]\]'; then
+      bad "$dir: TODO.md uses plain bullets (no checkboxes) under Deferred"
+    else ok "$dir: TODO.md uses plain bullets (no checkboxes) under Deferred"; fi
   fi
 
   if [ -f "$dir/PLAN.md" ]; then
@@ -440,9 +451,10 @@ machine_paths="$(grep -r -n -I -E '(/home/|/Users/)[A-Za-z0-9_.-]+/|[A-Z]:\\\\Us
 if [ -z "$machine_paths" ]; then ok "no machine-specific paths"
 else bad "no machine-specific paths"; printf '%s\n' "$machine_paths" | sed 's/^/        /'; fi
 
-if [ -e LICENSE ] || [ -e LICENSE.md ] || [ -n "$(fm_value "$skill_md" license)" ]; then
-  bad "no license applied yet (deliberate for the private pre-release)"
-else ok "no license applied yet (deliberate for the private pre-release)"; fi
+skill_license="$(fm_value "$skill_md" license)"
+check "LICENSE file exists" test -s LICENSE
+if [ -n "$skill_license" ]; then ok "SKILL.md declares license ($skill_license)"
+else bad "SKILL.md declares license"; fi
 
 # Claude Code plugin manifests: present, and consistent with the skill.
 plugin_json=".claude-plugin/plugin.json"
@@ -463,9 +475,10 @@ else bad "marketplace lists the plugin once, sourced from the repository root"; 
 if [ -z "$(find .claude-plugin -type f ! -name plugin.json ! -name marketplace.json)" ]; then
   ok ".claude-plugin/ holds only the two manifests"
 else bad ".claude-plugin/ holds only the two manifests"; fi
-if grep -q '"license"' "$plugin_json" "$market_json"; then
-  bad "plugin manifests declare no license yet"
-else ok "plugin manifests declare no license yet"; fi
+plugin_license="$(json_string "$plugin_json" license)"
+if [ -n "$plugin_license" ] && [ "$plugin_license" = "$skill_license" ]; then
+  ok "plugin license ($plugin_license) matches SKILL.md"
+else bad "plugin license ($plugin_license) matches SKILL.md ($skill_license)"; fi
 
 # Claude Code detects an update by comparing version strings, and a version in
 # plugin.json holds installed copies on it until it changes. So once the

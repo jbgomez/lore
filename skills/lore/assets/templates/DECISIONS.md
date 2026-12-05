@@ -11,7 +11,8 @@ and this is not a diary.
 
 Keep entries terse. When a decision is superseded, rewrite or remove its
 entry; keep a line about the old one only if forgetting it would cause
-confusion or a repeated mistake. Labels (D1, D2, …) are not reused.
+confusion or a repeated mistake. Existing labels (D1, D2, …) are not
+reassigned to different decisions. Omit Date if unknown rather than guessing.
 -->
 
 ## D1: <The decision, stated as a fact>

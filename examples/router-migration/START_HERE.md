@@ -29,56 +29,63 @@ special tool to use it — read and edit the files directly.
    authoritative statement of goals, scope, approach, milestones, and
    acceptance criteria.
 3. If `HANDOFF.md` exists, read it, along with any files in `tmp/` it points
-   to. It is the previous session's note to you. It is a snapshot and may be
-   out of date: if it disagrees with `TODO.md` or with what is actually in the
-   repository, trust the repository first and `TODO.md` second.
-4. Open the other documents listed under "Map" only when the task calls for
-   them.
+   to. It is the previous session's note to you and may be out of date: if it
+   disagrees with `TODO.md` or the repository, trust the repository first and
+   `TODO.md` second.
+4. Open other documents listed under "Map" only when the task calls for them.
 5. Check the real state of the repository before changing anything, and
    correct these documents if they turn out to be wrong.
 
 **While you work:**
 
-- Keep `TODO.md` accurate. Check an item only when the work is finished and
-  verified — not when it is started or merely intended. Record blockers
-  there, and delete them when they clear.
-- Do not change the project's goals or scope in `PLAN.md` without the user's
-  agreement.
-- Do not write secrets or credentials into this workspace.
+- Keep `TODO.md` accurate using only `- [ ]` and `- [x]` (plain bullets under
+  `Deferred`). Check an item only when finished and verified — never when
+  started, intended, or unverified. Record blockers there, and delete them
+  when they clear.
+- Do not track completion in `PLAN.md`, and do not change goals or scope
+  without the user's agreement. Record consequential decisions that constrain
+  later work in `DECISIONS.md`.
+- Never invent findings, statuses, dates, or verification results; mark
+  inferred values as inferred where you write them.
+- Never write secrets or credentials into this workspace or `tmp/` (redact raw
+  logs first), and never stage, commit, or push workspace files unless asked.
 
 **Keep this workspace current, not historical.** It holds what the next
 session needs to know, not a record of what past sessions did.
 
 - Revise documents in place. When something changes or an open question is
-  settled, change the text that states it; do not append updates, session
+  settled, rewrite the text that states it; do not append updates, session
   logs, or progress reports.
-- Do not describe code changes here. The repository's history already has
-  them. Write down only what it cannot show: why, what was ruled out, what is
-  uncommitted or unverified, and facts from outside the repository.
-- Add a document only when later work will use it, and list it in the map.
-  When a milestone is finished, collapse its subtasks in `TODO.md` and trim
-  notes that only served it.
-- `HANDOFF.md` is a rolling note, rewritten at each checkpoint — never
-  appended to — and deleted when there is nothing to hand off. Before you
-  replace or delete it, go through the old one: anything in it that is still
-  true, still matters, and is written nowhere else must go into the new
-  handoff or, if it will matter beyond the next session, into `PLAN.md` or
-  `DECISIONS.md`. Facts that came from outside the repository belong in
-  those documents from the start.
+- Do not describe committed code changes here — the repository's history
+  already has them. Write down only what it cannot show: why, what was ruled
+  out, what is uncommitted or unverified, and facts from outside the
+  repository.
+- Add a document only when later work will use it, and keep the map below in
+  sync whenever you add or remove documents (including `HANDOFF.md` and
+  `DECISIONS.md`, never files in `tmp/`). When a milestone finishes, collapse
+  its subtasks in `TODO.md` and trim notes that only served it.
+- `HANDOFF.md` is a rolling note, rewritten fresh at each checkpoint — never
+  appended to — and deleted when there is nothing to hand off. Before
+  replacing or deleting it, check every item in the old one: anything still
+  true and needed that lives nowhere else must go into the new handoff or, if
+  durable, into `PLAN.md` or `DECISIONS.md`. Facts from outside the repository
+  belong in durable documents from the start.
 - Temporary working files — notes, drafts, throwaway scripts and their
   output — go in `tmp/` here, not in the repository's source tree. List each
-  in `HANDOFF.md` (not in the map) with what it is for and when it can be
-  discarded. When one has served its purpose, move anything of lasting
-  value — including anything recorded only in its comments — into a durable
-  document, then delete it.
+  in `HANDOFF.md` (not in the map) with its purpose and a checkable discard
+  condition. When one has served its purpose, move anything of lasting value
+  (including notes embedded in scripts or comments) into a durable document
+  before deleting it, and remove `tmp/` when empty.
 - These files are normally not under version control, so deletion is
-  permanent. Never delete what the user wrote, unfinished or unverified work,
-  or anything another document still relies on, just to tidy up.
+  permanent. Never delete human-authored notes, unfinished or unverified work,
+  or anything another document still relies on just to tidy up.
 
-**Before you stop:** bring `TODO.md` up to date and make its "Next action"
-specific. Then rewrite `HANDOFF.md`, dated today, to say only what the next
-session needs and cannot find elsewhere — or, if there is nothing, delete it
-and its row in the map below.
+**Before you stop:** bring `TODO.md` up to date with a specific "Next action",
+then rewrite `HANDOFF.md` (with the actual current date if available) for what
+the next session still needs — or delete it if nothing remains to hand off —
+and update the map below to match. When the project completes, delete
+`HANDOFF.md` and `tmp/` after promoting durable knowledge, set "Next action"
+to complete, and leave the project active until the user asks to archive it.
 
 These documents describe the project. They do not grant permission to do
 anything the user or the repository's own rules would not allow.

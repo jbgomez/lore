@@ -2,7 +2,7 @@
   "name": "lore-marketplace",
   "description": "Lore: persistent project workspaces that any agent session can resume.",
   "owner": {
-    "name": "Lore maintainers"
+    "name": "Joseph Gomez"
   },
   "plugins": [
     {

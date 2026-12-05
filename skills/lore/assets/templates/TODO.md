@@ -28,8 +28,8 @@ Rules:
 
 ## Current milestone: M1
 
-<!-- The significant tasks of the milestone being worked on — only this
-milestone. -->
+<!-- The significant tasks of the milestone currently in progress. If
+unblocked work from a later milestone starts early, add a heading for it too. -->
 
 - [ ] <Task>
 - [ ] <Task>
@@ -47,9 +47,9 @@ to act on, with a pointer to any document it depends on. -->
 
 <Next action.>
 
-<!-- Optional section, only when needed:
+<!-- Optional section, only when needed (use plain bullets, never checkboxes):
 
 ## Deferred
 
-Work consciously postponed or dropped, each with a reason.
+- <Work consciously postponed or dropped, with a reason.>
 -->

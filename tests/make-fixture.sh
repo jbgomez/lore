@@ -9,7 +9,7 @@
 #                  scenarios.
 #
 # Without --empty, the repository also contains:
-#   .lore/                         eight active projects and one archived one,
+#   .lore/                         ten active projects and one archived one,
 #                                  excluded through info/exclude
 #   notes/billing-export/          existing project notes, untracked and
 #                                  excluded, already shaped like a workspace

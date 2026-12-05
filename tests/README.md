@@ -30,9 +30,10 @@ Requires only `bash` and standard POSIX tools. It checks:
   only fields defined by the specification are used; `SKILL.md` is within the
   recommended size.
 - **Self-containment** — every relative link in the skill resolves to a file
-  inside the skill directory; no parent-directory references; both reference
-  documents and all five templates are bundled; the skill contains only
-  Markdown and no symlinks.
+  inside the skill directory; no parent-directory references; all three
+  reference documents (`protocol.md`, `workflows.md`, `adopt.md`) and all five
+  templates are bundled; `workflows.md` and `adopt.md` each stay within 500
+  lines; the skill contains only Markdown and no symlinks.
 - **Templates** — the entry-point template has the discovery header and the
   working instructions; the tracker template uses checkboxes; the plan
   template does not.
@@ -54,12 +55,12 @@ Requires only `bash` and standard POSIX tools. It checks:
   purpose as the input for the consolidation scenarios.)
 - **Repository** — skill, changelog, and protocol versions agree, and the
   skill version is `MAJOR.MINOR.PATCH`; there is exactly one copy of the
-  specification; documentation links resolve; no machine-specific paths; no
-  license has been applied prematurely; the Claude Code plugin manifests
-  exist, name the skill, and point at the repository root; once the plugin
-  manifest declares a version it equals the skill version and the newest
-  changelog entry, and the marketplace manifest declares none; the release
-  script is present.
+  specification; documentation links resolve; no machine-specific paths;
+  `LICENSE` exists and `SKILL.md` and `plugin.json` declare the same license;
+  the Claude Code plugin manifests exist, name the skill, and point at the
+  repository root; once the plugin manifest declares a version it equals the
+  skill version and the newest changelog entry, and the marketplace manifest
+  declares none; the release script is present.
 
 The reference validator from the Agent Skills project can be run in addition:
 
@@ -99,7 +100,7 @@ failure.
 ### Building a fixture
 
 ```sh
-tests/make-fixture.sh /tmp/lore-eval/full          # workspace with 8 projects
+tests/make-fixture.sh /tmp/lore-eval/full          # workspace with 10 active projects
 tests/make-fixture.sh --empty /tmp/lore-eval/empty # no workspace yet
 ```
 

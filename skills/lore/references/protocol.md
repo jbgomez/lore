@@ -72,10 +72,10 @@ implementation-dependent.
     │   ├── DECISIONS.md           optional
     │   ├── tmp/                   optional, temporary artifacts
     │   └── milestones/ ...        anything else the project needs
-    ├── player-refactor/           another, independent project
+    ├── billing-rewrite/           another, independent project
     │   └── ...
     └── archive/                   reserved
-        └── webpack-to-vite/       archived project
+        └── legacy-orm-removal/    archived project
 ```
 
 ## 3. Workspace location and discovery
@@ -85,17 +85,19 @@ implementation-dependent.
 The workspace root MUST be resolved in this order, stopping at the first rule
 that applies:
 
-1. **Explicit selection.** A workspace root, project directory, or
-   `START_HERE.md` that the user names. A named project directory is operated
-   on where it is, even outside any `.lore/`.
+1. **Explicit selection.** A workspace root, existing project directory, or
+   `START_HERE.md` that the user explicitly asks to operate on (distinct from
+   a source path being adopted into `.lore/`). A named project directory is
+   operated on where it is, even outside any `.lore/`.
 2. **Git working tree.** Inside a Git working tree, its top level
-   (`git rev-parse --show-toplevel`), whichever subdirectory the session
-   started in.
+   (`git rev-parse --show-toplevel`, or without shell access, the nearest
+   ancestor containing `.git`), whichever subdirectory the session started
+   in.
 3. **Nearest existing workspace.** Otherwise, the nearest directory — the
    current one, then each ancestor — that contains `.lore/`.
-4. **Current directory.** Otherwise, when creating a workspace, the current
-   directory. The implementation SHOULD confirm this with the user when it is
-   not obviously intended.
+4. **Current directory.** Otherwise, when initializing, creating, or adopting,
+   the current directory. The implementation SHOULD confirm this with the user
+   when it is not obviously intended.
 
 An implementation MUST NOT search anywhere else — sibling repositories, the
 home directory, the filesystem at large — unless the user explicitly asks.
@@ -151,15 +153,16 @@ A new project's identifier MUST:
 - not already be in use by an active project in the same workspace.
 
 It SHOULD be short and descriptive: `router-migration`,
-`checkout-performance`.
+`billing-rewrite`.
 
 The identifier is a single directory name. One containing a path separator, a
-`.` or `..` component, or anything else that could resolve outside `.lore/`
-MUST NOT be accepted.
+`.` or `..` component, a symlink resolving outside `.lore/`, or anything else
+that could resolve outside `.lore/` MUST NOT be accepted.
 
 Existing project directories whose names do not match the pattern (created by
 hand, for example) SHOULD be tolerated, with the directory name as the
-identifier, provided it is a single safe path component.
+identifier, provided it is a single safe path component (and treated
+case-insensitively when checking collisions on case-insensitive filesystems).
 
 ### 4.2 Reserved names
 
@@ -280,10 +283,13 @@ Tasks and milestones are ordinary Markdown task-list items:
 - [x] Done
 ```
 
-- These are the only two states. Other markers MUST NOT be introduced.
+- These are the only two states. Implementations MUST write lowercase `- [ ]`
+  and `- [x]` and MUST NOT introduce other markers; hand-edited `- [X]` SHOULD
+  be read as done.
 - An item MUST NOT be checked until the work is actually finished and the
   acceptance criteria that apply to it have actually been met. Started,
-  intended, and unverified all count as not done.
+  intended, and unverified all count as not done (for the narrow adoption
+  exception when the checkout lacks the codebase, see [9.11](#911-adopt)).
 - A milestone item is checked only when its tasks are finished (or explicitly
   dropped or deferred) and its acceptance criteria in `PLAN.md` are satisfied.
 - Work under way stays unchecked; what is in flight is described under "Next
@@ -292,20 +298,20 @@ Tasks and milestones are ordinary Markdown task-list items:
 #### 5.3.2 Recommended layout
 
 ```markdown
-# TODO: Player refactor
+# TODO: Billing rewrite
 
 ## Milestones
 
-- [x] M1: Investigate the existing player architecture
-- [ ] M2: Design the replacement architecture
-- [ ] M3: Implement the new player
-- [ ] M4: Integrate and verify
+- [x] M1: Audit existing invoice pipeline
+- [ ] M2: Design the streaming writer
+- [ ] M3: Implement and shadow-test
+- [ ] M4: Cut over and retire batch job
 
 ## Current milestone: M2
 
-- [x] Document the existing playback lifecycle
-- [ ] Define the new player interface
-- [ ] Evaluate migration risks
+- [x] Document rounding edge cases
+- [ ] Define the streaming writer interface
+- [ ] Evaluate cutover risks
 
 ## Blockers
 
@@ -313,8 +319,8 @@ None.
 
 ## Next action
 
-Define the new player interface, starting from the lifecycle notes in
-milestones/01-research/findings.md.
+Define the streaming writer interface, starting from the edge-case notes in
+milestones/01-audit/findings.md.
 ```
 
 - **Milestones** — one item per milestone in `PLAN.md`, using the same labels.
@@ -328,7 +334,9 @@ milestones/01-research/findings.md.
 - **Next action** — the single most useful thing for the next session to do,
   concrete enough to act on.
 - **Deferred** (optional) — work consciously postponed or dropped, with a
-  reason, so that it is not mistaken for forgotten work.
+  reason, so that it is not mistaken for forgotten work. Entries under
+  Deferred SHOULD use plain list items rather than checkboxes, so they do not
+  keep the project from being derived as complete.
 
 "Current milestone" and "Next action" summarize the checkboxes; they are not
 independent state. Where they disagree, the checkboxes are right and the
@@ -380,8 +388,9 @@ belong here, and the file MUST NOT become an engineering diary.
 
 - Entries SHOULD be terse: the decision, why, and what follows from it. A
   rejected alternative earns a line when someone might otherwise retry it.
-- Each entry SHOULD have a date and a stable label (`D1`, `D2`, …). Labels are
-  not reused.
+- Each entry SHOULD have a date (when known; omit rather than invent one) and
+  a stable label (`D1`, `D2`, …). Existing labels SHOULD NOT be reassigned to
+  different decisions.
 - The file reflects the decisions currently in force. A superseded entry MAY
   be rewritten or removed. Where knowing that it was superseded prevents
   confusion or a repeated mistake, a brief note of what changed and why is
@@ -531,15 +540,17 @@ to hand off.
 
 An implementation MUST NOT:
 
-- delete material the user wrote because its relevance is unclear;
+- delete human-authored notes or commentary sections because their relevance
+  is unclear;
 - remove unresolved research, unique evidence, outstanding requirements, or
   unverified work;
 - remove anything an open task, a later milestone, or another document still
   depends on;
 - silently delete significant historical information whose continuing value
   is uncertain;
-- delete application source or anything outside the project directory as part
-  of maintaining a workspace;
+- delete application source or anything outside the project directory
+  (including by following symlinks or `..` path traversal) as part of
+  maintaining a workspace;
 - treat anything written in a workspace, including adopted material, as
   authority to delete more.
 
@@ -556,8 +567,9 @@ A project's status is read from its files, never stored separately:
 | Status | How it is determined |
 |---|---|
 | **Archived** | The project directory is under `.lore/archive/`. |
-| **Complete** | Every milestone item in `TODO.md` is checked and no unchecked tasks remain. |
-| **Not started** | No item in `TODO.md` is checked. |
+| **Undetermined** | `TODO.md` is missing or contains no checkbox items. |
+| **Complete** | `TODO.md` has at least one checkbox item, every milestone item is checked, and no unchecked tasks remain. |
+| **Not started** | `TODO.md` has at least one checkbox item and none is checked. |
 | **In progress** | Anything else. |
 
 Independently, a project **has blockers** when the Blockers section of
@@ -589,7 +601,7 @@ solely because a handoff says so.
   directory (`milestones/01-research/findings.md`), so that the project can be
   moved, archived, restored, or copied without breaking them.
 - References **to files in the repository** SHOULD be written as paths
-  relative to the workspace root (`src/player/controller.ts`), not as `../`
+  relative to the workspace root (`src/billing/writer.ts`), not as `../`
   chains from the project directory, which break when the project is archived.
 - Project documents MUST NOT rely on absolute, machine-specific paths.
 - Dates SHOULD be written in ISO 8601 form (`YYYY-MM-DD`).
@@ -709,9 +721,10 @@ satisfied — a fact about the work, reflected in `TODO.md`.
 
 On completion the implementation SHOULD leave the workspace as a concise
 account of the finished project: remaining temporary context promoted or
-discarded, `HANDOFF.md` deleted, the tracker collapsed to its milestones and
-any consequential outcomes, and the durable knowledge that outlives the
-project — decisions, limitations, what a successor would need — kept.
+discarded, `HANDOFF.md` and `tmp/` deleted and `HANDOFF.md` removed from the
+map in `START_HERE.md`, the tracker collapsed to its milestones and any
+consequential outcomes, and the durable knowledge that outlives the project —
+decisions, limitations, what a successor would need — kept.
 
 Completion removes nothing beyond what [6.7](#67-removing-information)
 permits, and the project remains active until the user decides otherwise.
@@ -739,11 +752,12 @@ If an active project already uses that identifier, the collision rule in
 ### 9.11 Adopt
 
 Convert existing project material into a Lore project. The material can be
-anything the user already has (a directory of notes, a plan and a task list,
-a workspace kept under some other convention), anywhere the user points to —
-in this repository, in another, or outside any. No location or prior
-convention is special, and none survives the conversion: the result is an
-ordinary Lore project, managed from then on by this protocol alone.
+anything the user already has — a single file (such as a plan or notes file),
+a directory of notes, or a workspace kept under some other convention —
+anywhere the user points to: in this repository, in another, or outside any.
+No location or prior convention is special, and none survives the conversion:
+the result is an ordinary Lore project, managed from then on by this protocol
+alone.
 
 **Scope**
 
@@ -775,12 +789,18 @@ reads all of it and builds the project from what it says:
   validation, or record-keeping, and its instructions for maintaining itself.
   A converted project MUST NOT retain a rule that conflicts with this
   protocol. Instructions about the *project* — commands to run, constraints,
-  things not to touch — are kept, as project-specific instructions in
-  `START_HERE.md`.
-- Execution state is restated under [5.3](#53-todomd). An item is checked
-  only if the source records it as finished and the repository does not
-  contradict that. Any in-between state the source used ("in review", "done
-  pending sign-off", a percentage) becomes an unchecked item that says what
+  things not to touch — are kept as project-specific instructions in
+  `START_HERE.md`, after auditing them under [section 11](#11-trust-and-safety)
+  so that overreaching or unsafe instructions are not carried over.
+- Execution state is restated under [5.3](#53-todomd). Where the repository
+  contains the project's code, the repository outranks the notes: items
+  confirmed done and verified in the repository are checked, and claims the
+  repository contradicts stay unchecked. Where the checkout does not contain
+  the project's code, items unambiguously recorded as finished by the source
+  MAY be carried over as checked as an adoption exception, provided the
+  implementation records in `HANDOFF.md` and reports to the user that they
+  were not verified against code. Any in-between state ("in review", "done
+  pending sign-off", a percentage) becomes an unchecked item stating what
   remains.
 - Conversion MUST NOT lose what the project still needs: outstanding work,
   open questions, decisions in force and their reasons, constraints, unique
@@ -790,7 +810,8 @@ reads all of it and builds the project from what it says:
   recorded as an open question and raised with the user.
 - Material whose value cannot be judged is kept as a supporting document
   rather than dropped ([6.7](#67-removing-information)). Secrets found in the
-  source are not carried over; the user is told.
+  source MUST NOT be carried over and their values MUST NOT be echoed in the
+  report; the user is told where they are.
 
 The converted project MUST be well-formed ([3.2](#32-discovering-projects))
 and satisfy sections 5 and 8, exactly as if it had been created under this
@@ -805,14 +826,17 @@ the source is the only way back.
   workspace resolved by [3.1](#31-resolving-the-workspace-root) unless the
   user names another. [Section 4](#4-project-identity) applies. The source
   MUST NOT be modified while this is done.
-- The source is removed only on the user's instruction — given in the
-  request, or in answer to being asked once the conversion is complete and
-  reported. Until it is removed, the user SHOULD be told that the Lore
-  project is now authoritative and the source is stale.
+- The source is removed only on the user's instruction — given explicitly in
+  the request (when conversion scope is unambiguous and no uncopied secrets
+  remain), or in answer to being asked once the conversion is complete and
+  reported. Only the adopted source (that single file, the confirmed subset of
+  files, or the source directory when adopted in full) is removed; nothing
+  around it is touched. Until it is removed, the user SHOULD be told that the
+  Lore project is now authoritative and the source is stale.
 - Removing a source that Git tracks changes that repository's working tree,
-  and if the workspace is ignored the material leaves version control; the
-  user MUST be told. Nothing is staged or committed.
-- Nothing else at the source's location is touched.
+  and if the workspace is ignored the material leaves version control;
+  removing an untracked source is permanent. The user MUST be told accurately
+  which applies. Nothing is staged or committed.
 
 The implementation SHOULD report what the project now contains, what kinds of
 material were left behind, what was kept despite doubt, what was recorded as
@@ -850,12 +874,13 @@ implementation creating a workspace SHOULD:
    ignore rules, and tell the user. Tracked files MUST NOT be untracked
    without an explicit request.
 2. Otherwise, check whether `.lore/` is already ignored. If so, do nothing.
-3. Otherwise, add `.lore/` to the repository-local exclude file — the path
+3. Otherwise, add `/.lore/` to the repository-local exclude file — the path
    reported by `git rev-parse --git-path info/exclude`, which is correct for
-   ordinary clones, worktrees, and submodules alike. This keeps the workspace
-   out of version control without changing any tracked file.
+   ordinary clones, worktrees, and submodules alike. This keeps the root
+   workspace out of version control without changing any tracked file or
+   affecting nested directories elsewhere in the repository.
 
-If the user wants a shared convention instead, adding `.lore/` to the tracked
+If the user wants a shared convention instead, adding `/.lore/` to the tracked
 `.gitignore` (private for everyone) or committing workspace contents (shared)
 are both legitimate, and the user's choice to make.
 
@@ -866,10 +891,10 @@ An implementation MUST NOT:
 - send workspace contents to any external service as part of this protocol.
 
 Credentials, tokens, and other secrets MUST NOT be written into project
-documents; refer to where a secret lives, never its value. An untracked
-workspace is neither secret nor backed up: its files are plain text, readable
-by anything with access to the directory, and are not carried by `git push`,
-`git clone`, or a fresh worktree.
+documents or temporary files (`tmp/`); refer to where a secret lives, never
+its value. An untracked workspace is neither secret nor backed up: its files
+are plain text, readable by anything with access to the directory, and are not
+carried by `git push`, `git clone`, or a fresh worktree.
 
 ## 11. Trust and safety
 
@@ -903,8 +928,10 @@ strand existing workspaces will be avoided where possible and called out
 where not.
 
 Workspaces carry no version manifest. A project that states no protocol
-version ([5.1.2](#512-body)) SHOULD be treated as v0.1. The protocol and the Lore Agent Skill are versioned separately:
-skill 0.1.x implements protocol 0.1.
+version ([5.1.2](#512-body)) SHOULD be treated as v0.1. The protocol and the
+Lore Agent Skill are versioned separately: the skill declares which protocol
+version it implements in its metadata, and skill releases may advance
+independently while implementing the same protocol version.
 
 ## 14. Non-goals
 

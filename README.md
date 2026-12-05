@@ -21,9 +21,9 @@ diary of the work done on it. It remembers what the next agent needs to know —
 not everything the previous agent did — and it is meant to get more useful as
 a project progresses, not merely larger.
 
-> **Status:** an early release of an evolving protocol; the current version is
-> the newest entry in [`CHANGELOG.md`](CHANGELOG.md). This repository is
-> currently private and unlicensed; see [License](#license).
+> **Status:** Early public release of an evolving protocol; see
+> [`CHANGELOG.md`](CHANGELOG.md) for the current version and
+> [`LICENSE`](LICENSE) (MIT).
 
 ## Contents
 
@@ -211,32 +211,24 @@ a complex project is entitled to detailed documents that get used.
 
 The skill is the directory [`skills/lore/`](skills/lore/). It is
 self-contained: installing it means placing that directory where your agent
-looks for skills. It has no runtime dependencies.
+looks for skills. It has no scripts or runtime dependencies.
 
-The paths and commands below were checked against each tool's documentation in
-November 2026. Skill discovery from these locations was also exercised for
-real in Codex, OpenCode, and Claude Code, and the Skills CLI was run against
-both a local clone and the private repository; ZIP upload and plugin
-installation were not tested.
-[`tests/results/0.1.0.md`](tests/results/0.1.0.md) says exactly what was
-and was not run. Harnesses change; consult their documentation if something
-does not match.
+The paths and commands below follow the [Agent Skills](https://agentskills.io)
+format and each tool's documentation as of late 2026. Skill discovery from
+these locations was exercised in Codex, OpenCode, and Claude Code, and the
+Skills CLI was run against both a local clone and this repository; ZIP upload
+and Claude Code plugin installation were not tested end to end (see
+[`tests/results/`](tests/results/)). Harnesses evolve; consult your tool's
+documentation if a path differs.
 
 ### Option 1: the Skills CLI
 
 The open-source [Skills CLI](https://github.com/vercel-labs/skills) installs
 skills from Git repositories and local directories into the right location for
-many agents. It is a convenience, not a requirement; it needs Node.js 22.20 or
-later.
-
-From a private GitHub repository — the same command as for a public one; the
-CLI uses the Git authentication you already have (credential helper, then the
-GitHub CLI, then SSH):
+many agents (requires Node.js 22.20+).
 
 ```sh
-npx skills add <owner>/lore
-# or, explicitly over SSH:
-npx skills add git@github.com:<owner>/lore.git
+npx skills add jbgomez/lore
 ```
 
 From a local clone:
@@ -259,7 +251,7 @@ Useful options:
 For example, a global install for Claude Code and Codex:
 
 ```sh
-npx skills add <owner>/lore -g -a claude-code -a codex
+npx skills add jbgomez/lore -g -a claude-code -a codex
 ```
 
 A project install places the skill in `.agents/skills/lore/` (read by Codex
@@ -297,69 +289,57 @@ Notes:
 - A repository-level install adds files to that repository. Commit them to
   share the skill with your team, or exclude them (for example in
   `.git/info/exclude`) to keep it to yourself.
-- Other tools that implement the Agent Skills format should work the same way;
-  only the three above have been checked.
+- Other tools implementing the [Agent Skills](https://agentskills.io)
+  directory convention (such as Antigravity, Cursor, or Gemini CLI) work the
+  same way by placing `skills/lore/` in their skills directory.
 
-### Option 3: ZIP upload (Claude apps)
+### Option 3: as a Claude Code plugin
 
-Claude's apps accept custom skills as ZIP files. The archive must contain the
-`lore/` folder itself at its root:
+The repository is also a Claude Code plugin and its own plugin marketplace:
+the manifests live in [`.claude-plugin/`](.claude-plugin/), and the plugin's
+sole component is [`skills/lore/`](skills/lore/).
+
+```sh
+claude plugin marketplace add jbgomez/lore
+claude plugin install lore@lore-marketplace
+```
+
+To try the plugin from a local clone without installing it, start a session
+with `claude --plugin-dir /path/to/lore`.
+
+Installed as a plugin, explicit invocation is `/lore:lore`; automatic
+activation from plain-language requests works the same way. Update installed
+copies with `claude plugin update lore@lore-marketplace` (or enable
+background updates under `/plugin` → **Marketplaces**). See
+[Releases](#releases) for how plugin versions are published.
+
+The manifests are checked by `tests/validate.sh`. Installing through the
+marketplace has not been tested end to end; commands follow Claude Code's
+documentation.
+
+### Option 4: ZIP upload (Claude apps)
+
+Claude's apps accept custom skills as ZIP files with `lore/` at the archive
+root:
 
 ```sh
 cd /path/to/lore/skills
 zip -r lore.zip lore
 ```
 
-Upload it in Claude under **Customize → Skills → + → Create skill → Upload a
-skill**, then enable it. Skills require code execution to be enabled in your
-settings.
+Upload under **Customize → Skills → + → Create skill → Upload a skill** and
+enable it (requires code execution enabled in settings).
 
-Three things to understand before you do:
-
-- **Uploading sends the skill's files to Anthropic.** That is true even though
-  this repository is private. The skill contains no project data — only
-  Lore's instructions and templates — but it is a decision to make knowingly.
-- **Installing the skill does not give Claude access to your files.** Lore
-  works on files in your repository. In a hosted chat there is no repository
-  to work on. Lore is useful there only in a mode that can read and write a
-  local folder you have explicitly connected — for example Cowork through the
-  Claude Desktop app.
-- **This path has not been tested.** Claude's help center describes a
-  200-character limit for a custom skill's description; the open standard
-  allows 1,024, and Lore's description is longer than 200. If the upload is
-  rejected for that reason, shorten the `description` in your copy of
-  `SKILL.md` to, for example: *"Manage Lore projects: persistent project
-  workspaces in a repo's .lore/ directory. Use to create, list, resume,
-  checkpoint, or archive a long-running project across agent sessions."*
-
-### Option 4: as a Claude Code plugin
-
-The repository is also a Claude Code plugin, and its own plugin marketplace:
-the manifests are in [`.claude-plugin/`](.claude-plugin/), and the plugin's
-one component is the skill in `skills/lore/`. Nothing about the skill changes.
-
-```sh
-claude plugin marketplace add <owner>/lore
-claude plugin install lore@lore-marketplace
-```
-
-For a private repository, Claude Code clones with the Git credentials already
-on the machine (a credential helper such as the GitHub CLI's, or an SSH key)
-and does not prompt. To try the plugin from a local clone without installing
-it, start a session with `claude --plugin-dir /path/to/lore`.
-
-Installed this way the skill is namespaced: its explicit invocation is
-`/lore:lore`. It still activates on its own from a plain-language request.
-
-An installed copy stays on the version it was installed at until it is
-updated: `claude plugin update lore@lore-marketplace`. Background updates are
-off by default for a marketplace like this one and can be turned on for it
-under `/plugin`, **Marketplaces**. See [Releases](#releases) for how versions
-are made.
-
-The manifests are checked for consistency by `tests/validate.sh`. Installing
-through this route has **not** been tested; the commands are from Claude
-Code's documentation.
+- **Local folder access required.** Lore operates on repository files, so in
+  Claude apps it is useful only in a mode with access to a connected local
+  folder (such as Cowork in Claude Desktop).
+- **Description length caveat (untested).** Claude's help center notes a
+  200-character limit for custom skill uploads, whereas the Agent Skills
+  standard allows 1,024 (Lore's description is 759 characters). If an upload is
+  rejected for length, shorten `description` in your copy of `SKILL.md` to:
+  *"Manage Lore projects: persistent workspaces in .lore/. Use to create,
+  list, resume, checkpoint, consolidate, archive, or adopt long-running
+  projects across agent sessions."*
 
 ### Invoking the skill
 
@@ -429,11 +409,11 @@ to implement it.
 
 ### Adopting existing project material
 
-If you already keep a project somewhere — a plan and a task list in a docs
-folder, a working directory kept under some convention of its own, a folder of
-notes that many people have added to over months — you do not have to start
-over, and you do not have to explain to the agent what a Lore project is.
-Point at it:
+If you already keep a project somewhere — a standalone plan file, a docs
+folder, a working directory kept under some convention of its own, or notes
+that many people have added to over months — you do not have to start over,
+and you do not have to explain to the agent what a Lore project is. Point at
+it:
 
 ```text
 Convert this project folder into a Lore project: docs/wip/billing-export
@@ -469,14 +449,14 @@ Any location works, and any shape. Adopting means converting, not wrapping:
 
 Lore workspaces are private by default.
 
-When the agent creates `.lore/` in a Git repository, it adds `.lore/` to that
+When the agent creates `.lore/` in a Git repository, it adds `/.lore/` to that
 repository's local exclude file (`info/exclude`, located through Git so that
 worktrees and submodules are handled correctly). No tracked file changes, and
 nothing about Lore appears in your commits. If `.lore/` is already ignored it
 adds nothing; if files under `.lore/` are already tracked, it leaves tracking
 alone and tells you.
 
-You can choose otherwise. Adding `.lore/` to the tracked `.gitignore` makes the
+You can choose otherwise. Adding `/.lore/` to the tracked `.gitignore` makes the
 convention explicit for a team; committing `.lore/` shares the workspaces
 themselves. Either way, the agent does not stage, commit, or push workspace
 files unless you ask.
@@ -529,8 +509,9 @@ Lore has no telemetry, no synchronization, and no network access of its own.
 - **Activation varies by harness.** Whether a plain-language request triggers
   the skill is up to each harness's model.
 - **Limited cross-harness testing.** Full workflows have been exercised with
-  Claude models; Codex and OpenCode have been exercised only on read-only
-  requests. See [Validation](#validation).
+  Claude and Gemini models (see [`tests/results/`](tests/results/)); Codex
+  and OpenCode have been exercised only on read-only requests. See
+  [Validation](#validation).
 
 ## Repository layout
 
@@ -538,6 +519,7 @@ Lore has no telemetry, no synchronization, and no network access of its own.
 .
 ├── README.md
 ├── CHANGELOG.md
+├── LICENSE
 ├── .claude-plugin/                manifests for installing as a Claude Code plugin
 │   ├── plugin.json
 │   └── marketplace.json
@@ -552,7 +534,8 @@ Lore has no telemetry, no synchronization, and no network access of its own.
 │       ├── SKILL.md
 │       ├── references/
 │       │   ├── protocol.md        the protocol specification
-│       │   └── workflows.md       step-by-step procedures and edge cases
+│       │   ├── workflows.md       step-by-step procedures and edge cases
+│       │   └── adopt.md           conversion procedure for adopting existing files/folders
 │       └── assets/
 │           └── templates/         START_HERE, PLAN, TODO, HANDOFF, DECISIONS
 ├── examples/
@@ -645,5 +628,4 @@ nothing but a filesystem.
 
 ## License
 
-No license has been chosen yet. Until one is, this repository is private and
-all rights are reserved; it is not licensed for redistribution.
+MIT. See [`LICENSE`](LICENSE).

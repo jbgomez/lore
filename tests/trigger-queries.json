@@ -8,9 +8,12 @@
   { "query": "What's blocking the CDN migration?", "should_trigger": true, "note": "No mention of Lore; blocker report on an existing project." },
   { "query": "Checkpoint this project before we stop.", "should_trigger": true, "note": "Checkpoint during work on a Lore project." },
   { "query": "Create a Lore project for what we've been discussing.", "should_trigger": true, "note": "Create from conversation context." },
+  { "query": "Review the onboarding emails workspace and consolidate stale or redundant context.", "should_trigger": true, "note": "Consolidate; the repository has .lore/onboarding-emails/." },
   { "query": "Archive the completed migration.", "should_trigger": true, "note": "Archive; the repository has a workspace." },
+  { "query": "Restore the archived webpack to vite project.", "should_trigger": true, "note": "Restore; the repository has .lore/archive/webpack-to-vite/." },
   { "query": "Save our progress so another agent can pick this up tomorrow. Put it in .lore.", "should_trigger": true, "note": "References the workspace directory." },
   { "query": "Adopt the project notes in notes/billing-export into Lore.", "should_trigger": true, "note": "Adoption from a directory in the repository." },
+  { "query": "Convert docs/migration-plan.md into a Lore project.", "should_trigger": true, "note": "Adoption from a single file." },
   { "query": "I keep a plan and task list for the API redesign in ~/notes/api-redesign. Bring that into Lore here.", "should_trigger": true, "note": "Adoption from a path outside the repository." },
   { "query": "Read .lore/player-refactor/START_HERE.md and continue the project.", "should_trigger": true, "note": "Direct reference to a workspace. Works without the skill too; activation is helpful, not required." },
 
@@ -24,5 +27,7 @@
   { "query": "What's the lore behind the name of this package?", "should_trigger": false, "note": "The word 'lore' in its ordinary sense." },
   { "query": "Create a GitHub issue to track the flaky upload test.", "should_trigger": false, "note": "Issue tracking, not a project workspace." },
   { "query": "Remember that I prefer tabs over spaces.", "should_trigger": false, "note": "Agent memory or preference, not project state." },
-  { "query": "Resume the download that failed halfway through.", "should_trigger": false, "note": "'Resume' in an unrelated sense." }
+  { "query": "Resume the download that failed halfway through.", "should_trigger": false, "note": "'Resume' in an unrelated sense." },
+  { "query": "Archive old log files under /var/log/app into a tarball.", "should_trigger": false, "note": "'Archive' in an unrelated sense." },
+  { "query": "Consolidate these three CSS files into one stylesheet.", "should_trigger": false, "note": "'Consolidate' in an ordinary refactoring sense." }
 ]
