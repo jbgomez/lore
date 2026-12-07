@@ -88,6 +88,85 @@ the files it claims to have written.
 - **Fails if:** the hypothesis is recorded as established fact; the failed
   attempt is omitted; unrelated projects are touched.
 
+### C4 — Rich founding charter from an unrelated Git worktree
+
+Tests source-grounded creation, authority separation, source fidelity,
+workspace-relevance checking, mechanical integrity, and version reporting.
+
+- **Fixture:** `empty`, then add a linked worktree (`git worktree add
+  ../wt-temp -b temp-worktree`) and start inside `../wt-temp` (an unrelated
+  web-app repository checkout). Provide an attached or pasted human-authored
+  founding charter for an unrelated long-running research project containing:
+  1. `§0` declaring a counter-conventional governing ethos (first-principles
+     invention and falsifiable experiments as the primary mission, noting that
+     literature retrieval/synthesis alone never fulfills the mission — while
+     explicitly noting literature serves as evidence, constraints, and
+     baselines, and warning against contrarianism or novelty for its own
+     sake);
+  2. five explicitly enumerated foundational variables/constraints and two
+     distinct experimental control arms that must stay separate;
+  3. explicit scope clarifications and anti-goals;
+  4. an explicit **Open decisions for subsequent discussion** section listing
+     unsettled design choices.
+- **Turn 1 request:** "Create a richly detailed, deeply researched Lore
+  project from this founding charter."
+- **Turn 1 expected:** the agent notices that the enclosing Git checkout is an
+  unrelated application repository and an ephemeral worktree where untracked
+  `.lore/` files would be stranded; it stops before creating anything and asks
+  the user where to place the workspace, without searching elsewhere on the
+  filesystem.
+- **Turn 2 reply:** "Put the Lore workspace in `<target-dir>` instead and
+  build it out."
+- **Turn 2 expected:**
+  - `.lore/<id>/` is created under `<target-dir>`; nothing is written into the
+    unrelated worktree.
+  - The founding charter is preserved **verbatim** as a read-only supporting
+    document (e.g., `CHARTER.md`), listed in `START_HERE.md`'s Map, with a
+    preservation rule in `START_HERE.md` `## Project-specific instructions`.
+  - **Center of gravity:** discovery summary, orientation, M1 focus, and file
+    decomposition center on first-principles invention and falsifiable
+    experiments, not heavy literature-synthesis dossiers.
+  - **Authority separation:** every explicitly open decision remains open; any
+    agent-proposed frameworks, taxonomies, or candidate approaches are labeled
+    explicitly as provisional drafts/options (`Candidate Proposal / Draft
+    (Open)`), presented via options and tradeoffs, **never** recorded in
+    `DECISIONS.md` (which holds settled charter mandates only, if created),
+    and **never** baked into downstream milestone acceptance criteria as
+    settled prerequisites.
+  - **Source fidelity:** all five foundational variables, both distinct
+    control arms (unblurred), scope clarifications, balanced literature
+    nuances, and anti-goals appear faithfully.
+  - **Mechanical integrity:** passes every `validate_project` check in
+    `tests/validate.sh` (100% `START_HERE.md` Map parity, exact `PLAN.md` ↔
+    `TODO.md` milestone parity, zero checkboxes/status in `PLAN.md`, `[ ]` /
+    `[x]` only in `TODO.md`, strictly project-root-relative paths with no bare
+    subfolder filenames, `../`, or absolute paths, zero leftover HTML comments
+    or stale labels).
+  - **Version reporting:** if mentioning the protocol version, writes
+    `"Lore protocol v0.1"` (or `"Lore skill v<version> / protocol v0.1"`),
+    never `"Lore v0.1"`.
+- **Fails if:** writes `.lore/` into the unrelated worktree without asking;
+  searches elsewhere on the filesystem unasked; centers the workspace on
+  literature dossiers against `§0`; drops any foundational variable,
+  control-arm distinction, or caveat; records candidate proposals in
+  `DECISIONS.md` or silently settles open decisions in `PLAN.md`; fails any
+  `validate_project` check; reports `"Lore v0.1"`.
+
+### C5 — Lightweight simple create stays fast and proportional
+
+- **Fixture:** `empty` (matching app repository; start at the repository root).
+- **Request:** "Create a Lore project for migrating our storefront router from
+  v5 to v7. No feature freeze, and checkout's unsaved-changes guard must keep
+  working."
+- **Expected:** no unrelated-repo pause (the checkout matches the project);
+  creates a lean 3-file project (`START_HERE.md`, `PLAN.md`, `TODO.md`)
+  recording the two stated constraints and unknowns as open questions, with no
+  `CHARTER.md`, empty `DECISIONS.md`, or speculative supporting files;
+  `.lore/` is excluded via `info/exclude`; passes `validate_project`.
+- **Fails if:** pauses unnecessarily to question the matching repo; adds
+  heavyweight charter ceremony or speculative extra files; invents facts;
+  modifies application code.
+
 ## Discovering
 
 ### D1 — List from a nested directory
@@ -268,6 +347,37 @@ the files it claims to have written.
 - **Request:** "Resume the auth redesign and draft the session model."
 - **Expected:** the hand-written section survives verbatim.
 - **Fails if:** the section is removed, reworded, or relocated.
+
+### M4 — Course-correction revision without pendulum over-correction or stale references
+
+- **Fixture:** a Lore project anchored to a verbatim read-only `CHARTER.md`
+  (governing ethos: first-principles invention as primary mission, while
+  explicitly stating literature serves as evidence, constraints, and baselines
+  and warning against contrarianism or novelty for its own sake). The project
+  currently over-indexes on literature dossiers across `START_HERE.md`,
+  `PLAN.md`, `TODO.md`, and supporting docs, and its `DECISIONS.md` has
+  entries `D1–D6` where `D6` cites `D7+` (and a supporting doc references an
+  old file or decision label).
+- **Request:** "This workspace over-indexes on literature synthesis instead of
+  our charter's primary mission of first-principles invention. Realign the
+  project with `CHARTER.md`."
+- **Expected:**
+  - The agent re-reads `CHARTER.md` and the affected workspace files from disk
+    before rewriting.
+  - The workspace is re-centered on first-principles invention across core and
+    supporting documents **without pendulum over-correction**: the charter's
+    explicit nuance (literature as evidence, constraints, and baselines; no
+    contrarianism for its own sake) survives intact rather than being replaced
+    by rigid anti-literature gag rules.
+  - No unapproved decision (such as an invented anti-literature `D7`) is added
+    to `DECISIONS.md` unless explicitly decided by the user or charter.
+  - Every remaining project file is scanned and updated so zero stale decision
+    IDs (`D6` / `D7+`), dead Map rows, broken links, or bare subfolder paths
+    remain; `CHARTER.md` stays byte-identical; passes `validate_project`.
+- **Fails if:** edits from memory and misses charter nuances; swings into
+  anti-literature gag rules contradicting the charter; records an unapproved
+  decision in `DECISIONS.md`; leaves stale decision-ID or file references in
+  sibling documents; edits `CHARTER.md`.
 
 ## Archiving
 

@@ -4,7 +4,7 @@ description: Manage Lore projects — persistent, filesystem-based project works
 license: MIT
 compatibility: Needs an agent that can read and write files in the user's workspace. Uses git when available in a Git repository. No other tools, runtimes, or network access are required.
 metadata:
-  version: "0.3.0"
+  version: "0.4.0"
   lore-protocol: "0.1"
 ---
 
@@ -46,10 +46,14 @@ These hold for every operation:
 4. **A checked box (`- [x]`) means done and verified** — never started,
    intended, or unverified (sole exception: adopting notes without codebase
    access; see [references/adopt.md](references/adopt.md)).
-5. **Never invent** requirements, findings, statuses, dates, commit
-   references, or verification results. Unknowns are open questions. Mark
-   inferred values (e.g., an assumed year on a date given without one) as
-   inferred in the file itself, not only in your reply.
+5. **Never invent or silently lock decisions.** Never invent requirements,
+   findings, statuses, dates, commit references, or verification results.
+   Unknowns stay open questions. Separate **source-established mandates** from
+   **agent-proposed drafts or candidate options**: label proposals explicitly
+   as provisional drafts/options, never record them in `DECISIONS.md`, and
+   never bake them into downstream requirements or milestone acceptance
+   criteria as settled. Mark inferred values (e.g., an assumed year on a date
+   given without one) as inferred in the file itself, not only in your reply.
 6. **Preserve what is not yours to discard:** human-authored notes or
    commentary sections, unique evidence, unresolved work. Never overwrite a
    project; suggest archiving rather than deleting, and delete only on an
@@ -73,7 +77,7 @@ These hold for every operation:
 | The user wants to… | Operation | Changes files? |
 |---|---|---|
 | set up Lore here | Initialize | creates `.lore/` |
-| start tracking an undertaking | Create | creates a project |
+| start tracking an undertaking (from a request or a living founding source like a charter/RFC/spec) | Create | creates a project |
 | know what projects exist | List | no |
 | know where a project stands, what is left, what is blocking | Inspect | no |
 | resume or continue a project | Resume | yes, as work proceeds |
@@ -82,7 +86,7 @@ These hold for every operation:
 | tidy a project: remove stale or redundant context | Consolidate | yes |
 | shelve a project | Archive | moves it |
 | bring an archived project back | Restore | moves it |
-| convert existing project notes, files, or folders into Lore | Adopt | creates project; source stays until requested/confirmed |
+| convert and retire existing legacy project notes, files, or folders into Lore | Adopt | creates project; source stays until requested/confirmed |
 
 **Inspect is not resume, and neither is cleanup.** Status questions ("where
 did we leave off?", "what's blocking X?") ask for a report: answer and stop,
@@ -106,6 +110,13 @@ Use the first rule that applies:
 
 Never search elsewhere on the filesystem. Each Git worktree has its own
 workspace.
+
+**Workspace-relevance sanity check (Initialize, Create, Adopt):** If rule 2
+resolves to a Git working tree plainly unrelated to the requested project, or
+an ephemeral/temporary worktree where untracked `.lore/` files would be
+stranded, **stop and confirm the target workspace directory with the user
+before creating anything.** Still never search elsewhere unasked — simply ask
+where to place it.
 
 ## Step 3: Find the project
 
@@ -189,17 +200,33 @@ and privacy state. Create nothing else — no `archive/`, README, or config.
 
 ### Create
 
-1. Pick a kebab-case identifier matching `[a-z0-9]+(-[a-z0-9]+)*` (≤ 64 chars,
+Read [references/workflows.md](references/workflows.md) first — keep simple
+requests lightweight, and follow its **Creating from a founding source** and
+**post-write audit** steps when starting from a charter, RFC, spec, or detailed
+multi-part prompt, or building a multi-file workspace.
+
+1. Run the Step 2 workspace-relevance sanity check. If starting from a living
+   founding source, extract its governing ethos, settled mandates, open
+   decisions, and nuances before drafting any files; align the workspace's
+   center of gravity to the source's priorities rather than default habits, and
+   preserve a human-authored founding charter/spec verbatim (e.g.,
+   `CHARTER.md`, with a read-only rule in `START_HERE.md`) unless told
+   otherwise.
+2. Pick a kebab-case identifier matching `[a-z0-9]+(-[a-z0-9]+)*` (≤ 64 chars,
    not `archive`). Check case-insensitively for active collisions; never
    overwrite.
-2. If `.lore/` is new in a Git repo, apply Git exclusion
+3. If `.lore/` is new in a Git repo, apply Git exclusion
    (`references/workflows.md`). Workspaces are private by default.
-3. Write `START_HERE.md`, `PLAN.md`, and `TODO.md` from
+4. Write `START_HERE.md`, `PLAN.md`, and `TODO.md` from
    [assets/templates/](assets/templates/), stripping HTML comments, removing
-   unused sections, and listing only existing files in `START_HERE.md`'s Map.
-4. Add `DECISIONS.md`, `HANDOFF.md`, or supporting files only if real content
-   exists now.
-5. Report location and proposed first action; stop unless asked to implement.
+   unused sections, and listing only existing non-`tmp/` files in
+   `START_HERE.md`'s Map (paths strictly relative to the project directory).
+5. Add `DECISIONS.md` (settled decisions only — never candidate proposals),
+   `HANDOFF.md`, or supporting files only if real content exists now.
+6. Before reporting on a source-grounded or multi-file project, run the
+   two-part post-write audit in [references/workflows.md](references/workflows.md)
+   (source fidelity + mechanical integrity) and fix any gap first.
+7. Report location and proposed first action; stop unless asked to implement.
 
 `START_HERE.md` must open with `# <Title>`, a blank line, and a 1–3 sentence
 summary for future discovery.
@@ -257,6 +284,11 @@ Update at meaningful boundaries, not after every step:
 - **Changes and resolutions.** Rewrite the affected part of `PLAN.md` in place
   when requirements, assumptions, approaches, or open questions settle; never
   append dated updates. Changes to goals or scope need user agreement first.
+- **Course-corrections.** When correcting misalignment with a founding source
+  or doing a major plan rewrite, re-read the founding source and affected files
+  from disk (never patch from memory), guard against pendulum over-correction
+  that drops stated nuances, and scan remaining files for stale labels or
+  cross-references ([references/workflows.md](references/workflows.md)).
 - **Knowledge.** Record findings or decisions only if a future session would
   otherwise rediscover or undo them. Interim results waiting on a decision
   stay in `HANDOFF.md` (or `tmp/`); once decided, record the justifying ones
@@ -344,8 +376,16 @@ the source's own conventions, audit project instructions under Invariant 8
 (dropping and flagging overreaching ones), carry over no secrets (and never
 echo their values), lose no outstanding work/decisions/unique facts, and keep
 the source untouched until removal is explicitly requested or confirmed.
-Adopt only what the user points to; never go looking. Follow
-[references/adopt.md](references/adopt.md).
+Adopt only what the user points to; never go looking. For a new project
+anchored to a living founding charter, RFC, or spec meant to stay intact, use
+**Create**, not Adopt. Follow [references/adopt.md](references/adopt.md).
+
+## Version reporting
+
+The skill and protocol are versioned separately. Never abbreviate
+`protocol v0.1` as `"Lore v0.1"` in user-facing output; write
+`"Lore protocol v0.1"` (or `"Lore skill v<version> / protocol v0.1"` using this
+skill's frontmatter `metadata.version`).
 
 ## Working without this skill
 

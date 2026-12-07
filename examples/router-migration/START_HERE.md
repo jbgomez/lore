@@ -43,8 +43,9 @@ special tool to use it — read and edit the files directly.
   started, intended, or unverified. Record blockers there, and delete them
   when they clear.
 - Do not track completion in `PLAN.md`, and do not change goals or scope
-  without the user's agreement. Record consequential decisions that constrain
-  later work in `DECISIONS.md`.
+  without the user's agreement. Record consequential **settled** decisions that
+  constrain later work in `DECISIONS.md` — never unapproved draft proposals or
+  open options, and keep provisional proposals labeled as open.
 - Never invent findings, statuses, dates, or verification results; mark
   inferred values as inferred where you write them.
 - Never write secrets or credentials into this workspace or `tmp/` (redact raw
@@ -61,9 +62,10 @@ session needs to know, not a record of what past sessions did.
   out, what is uncommitted or unverified, and facts from outside the
   repository.
 - Add a document only when later work will use it, and keep the map below in
-  sync whenever you add or remove documents (including `HANDOFF.md` and
-  `DECISIONS.md`, never files in `tmp/`). When a milestone finishes, collapse
-  its subtasks in `TODO.md` and trim notes that only served it.
+  sync (using paths relative to this directory) whenever you add or remove
+  documents (including `HANDOFF.md` and `DECISIONS.md`, never files in `tmp/`).
+  When a milestone finishes, collapse its subtasks in `TODO.md` and trim notes
+  that only served it.
 - `HANDOFF.md` is a rolling note, rewritten fresh at each checkpoint — never
   appended to — and deleted when there is nothing to hand off. Before
   replacing or deleting it, check every item in the old one: anything still

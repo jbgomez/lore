@@ -16,6 +16,12 @@ documents, Lore's tracking, Lore's rules, and nothing a Lore workspace would
 not hold. Moving a folder into `.lore/` and adding a `START_HERE.md` is not
 adoption.
 
+**Adopt vs. Create from a founding source:** Use **Adopt** when converting and
+retiring existing legacy project notes or folders whose conventions are being
+replaced and whose source becomes stale. When starting a new project anchored
+to a living, human-authored founding charter, RFC, or specification meant to
+stay intact, use **Create** ([workflows.md](workflows.md#create)) instead.
+
 Two limits:
 
 - **Adopt only what the user points you to.** Never search for candidates, and
@@ -127,10 +133,14 @@ and do not invent.
 
 ## 5. Build the project
 
-1. Choose an identifier per `Create` in [workflows.md](workflows.md). Check
-   case-insensitively for collisions in `.lore/` and never write into an
-   existing project. If the source is itself inside `.lore/`, build under a
-   different identifier and say so.
+1. Run the workspace-relevance sanity check (`SKILL.md`, Step 2): if the
+   resolved Git working tree is plainly unrelated to the adopted project or an
+   ephemeral worktree where untracked `.lore/` files would be stranded, stop
+   and confirm the target workspace directory before writing (never search
+   elsewhere unasked). Choose an identifier per `Create` in
+   [workflows.md](workflows.md). Check case-insensitively for collisions in
+   `.lore/` and never write into an existing project. If the source is itself
+   inside `.lore/`, build under a different identifier and say so.
 2. Create `.lore/` if needed and apply [Git exclusion](workflows.md#git-exclusion)
    (if new in a Git repository).
 3. Write `START_HERE.md`, `PLAN.md`, and `TODO.md` from `assets/templates/`

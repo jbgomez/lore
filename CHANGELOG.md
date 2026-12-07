@@ -4,6 +4,20 @@ All notable changes to Lore are recorded here. The skill follows
 [Semantic Versioning](https://semver.org/). The protocol carries its own
 version, noted with each release.
 
+## 0.4.0 — 2026-12-07
+
+Implements protocol version 0.1. Hardens project creation from living founding sources, authority separation, workspace-relevance checks, course-correction hygiene, and post-write verification while keeping small projects lightweight.
+
+### Added
+
+- **Source-grounded project creation (`SKILL.md`, `references/workflows.md`, `references/adopt.md`, `references/protocol.md` §9.2):** Added a proportional workflow branch inside `Create` for initializing a new project from a living founding source (charter, RFC, PRD, spec, or detailed multi-part prompt), explicitly contrasted with `Adopt` (which converts and retires legacy project notes). Includes pre-write extraction (governing ethos & center of gravity, settled mandates, explicitly open decisions, nuances/anti-goals, and verbatim preservation such as read-only `CHARTER.md`).
+- **Authority-separation rule (`SKILL.md` Invariant 5, `references/workflows.md`, `references/protocol.md` §5.2/§5.5, `assets/templates/`):** Draws a hard boundary between source-established mandates and agent-proposed draft frameworks/options; keeps draft proposals out of `DECISIONS.md` and downstream milestone acceptance criteria (including in `START_HERE.md`'s standalone working instructions for skill-less sessions), and channels richness around unsettled areas into explicit options and tradeoffs.
+- **Two-part post-write audit (`references/workflows.md`):** Requires a section-by-section source fidelity & balance audit (for founding-source projects) and a mechanical integrity checklist (exact `START_HERE.md` Map parity, `PLAN.md` ↔ `TODO.md` milestone parity, checkbox hygiene, project-root-relative paths, zero leftover HTML comments, and zero stale labels/links) before reporting on source-grounded or multi-file projects.
+- **Workspace-relevance & ephemeral-worktree sanity check (`SKILL.md` Step 2, `references/workflows.md`, `references/adopt.md`, `references/protocol.md` §3.1):** Prompts agents to pause and confirm the target directory before writing when `Initialize`, `Create`, or `Adopt` resolves to an unrelated Git repository or an ephemeral worktree (without searching elsewhere on the filesystem unasked).
+- **Course-correction hygiene (`SKILL.md`, `references/workflows.md` `Maintain`):** Requires re-reading the founding source and workspace files from disk during realignments, guarding explicitly against pendulum over-correction, keeping unapproved choices out of `DECISIONS.md`, and scanning sibling files for stale IDs and cross-references.
+- **Version-reporting clarity (`SKILL.md`, `references/workflows.md`, `references/protocol.md` §14):** Prohibits abbreviating `protocol v0.1` as `"Lore v0.1"` so skill and protocol versions are never conflated.
+- **Validation & regression coverage (`tests/validate.sh`, `tests/scenarios.md`, `tests/results/0.4.0.md`):** Added static structural checks for complete Map parity, bidirectional milestone parity, path safety, and the new skill guardrails, plus behavioral regression scenarios `C4`, `C5`, and `M4`.
+
 ## 0.3.0 — 2026-12-04
 
 Implements protocol version 0.1. First public release, licensed under MIT.

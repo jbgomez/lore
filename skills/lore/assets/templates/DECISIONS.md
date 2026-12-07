@@ -3,11 +3,12 @@
 <!--
 Template guidance — delete every HTML comment before saving.
 
-DECISIONS.md holds the decisions currently in force whose reasons a future
-contributor could not get from the code: ones that constrain later work,
+DECISIONS.md holds only settled decisions currently in force whose reasons a
+future contributor could not get from the code: ones that constrain later work,
 explain a non-obvious tradeoff, record a requirement from the user, or would
-be costly to rediscover. Routine implementation choices do not belong here,
-and this is not a diary.
+be costly to rediscover. Routine implementation choices, agent-proposed draft
+frameworks, and candidate options for open questions do not belong here, and
+this is not a diary.
 
 Keep entries terse. When a decision is superseded, rewrite or remove its
 entry; keep a line about the old one only if forgetting it would cause

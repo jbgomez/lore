@@ -102,7 +102,12 @@ that applies:
 An implementation MUST NOT search anywhere else — sibling repositories, the
 home directory, the filesystem at large — unless the user explicitly asks.
 
-Each Git worktree has its own top level and therefore its own workspace.
+Each Git worktree has its own top level and therefore its own workspace. When
+initializing, creating, or adopting in a Git working tree — especially an
+ephemeral or linked worktree — if the repository is plainly unrelated to the
+undertaking or placing an untracked workspace there would risk stranding it,
+the implementation SHOULD confirm the target workspace directory with the user
+before writing (without searching elsewhere on the filesystem).
 
 ### 3.2 Discovering projects
 
@@ -266,8 +271,11 @@ and open questions.
   might otherwise return to the old approach — it is recorded once, briefly,
   in `DECISIONS.md`.
 - Unknowns SHOULD be written as open questions, not filled in with guesses.
-  In any document, a value that was inferred rather than given SHOULD be
-  marked as inferred where it is written.
+  Candidate proposals or draft frameworks exploring an unsettled question
+  SHOULD be marked explicitly as provisional options rather than stated as
+  settled requirements or milestone acceptance criteria. In any document, a
+  value that was inferred rather than given SHOULD be marked as inferred where
+  it is written.
 
 ### 5.3 `TODO.md`
 
@@ -379,11 +387,12 @@ and until when; and how to pick up the next action.
 
 ### 5.5 `DECISIONS.md`
 
-Optional. Decisions whose rationale a future contributor would otherwise have
-to rediscover, or might unknowingly reverse: those whose reasoning is not
-apparent from the implementation, that constrain future work, explain a
-non-obvious tradeoff, capture a requirement from the user, or would be costly
-to investigate or reconstruct again. Routine implementation choices do not
+Optional. Settled decisions currently in force whose rationale a future
+contributor would otherwise have to rediscover, or might unknowingly reverse:
+those whose reasoning is not apparent from the implementation, that constrain
+future work, explain a non-obvious tradeoff, capture a requirement from the
+user, or would be costly to investigate or reconstruct again. Routine
+implementation choices, unapproved draft proposals, and open options do not
 belong here, and the file MUST NOT become an engineering diary.
 
 - Entries SHOULD be terse: the decision, why, and what follows from it. A
@@ -631,6 +640,11 @@ this specific project.
 - The identifier MUST satisfy [section 4](#4-project-identity).
 - The documents MUST reflect what is actually known. What has not been
   established is recorded as an open question, not invented.
+- When creating a project from a living founding source (such as a charter,
+  RFC, or specification meant to stay authoritative), the documents SHOULD
+  preserve its governing intent, settled constraints, and nuances faithfully
+  without silently resolving its open questions — distinct from
+  [9.11](#911-adopt), which converts and retires legacy project notes.
 - Optional documents and supporting files are created only when there is
   something to put in them ([6.6](#66-creating-documents)).
 - Creating a project does not authorize carrying it out; whether work proceeds
@@ -935,7 +949,7 @@ independently while implementing the same protocol version.
 
 ## 14. Non-goals
 
-Lore v0.1 intentionally does not define:
+Protocol v0.1 intentionally does not define:
 
 - a command-line tool, application, server, or runtime;
 - a database, index, registry, or configuration file;

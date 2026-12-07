@@ -210,6 +210,29 @@ check "SKILL.md covers Consolidate and safe removal" \
 check "workflows.md has Temporary files and Consolidate procedures" \
   bash -c "grep -q '^## Temporary files' '$skill_dir/references/workflows.md' && grep -q '^## Consolidate' '$skill_dir/references/workflows.md'"
 
+section "Source-grounded creation and guardrails"
+
+wf="$skill_dir/references/workflows.md"
+adopt_ref="$skill_dir/references/adopt.md"
+check "SKILL.md enforces authority separation (mandates vs candidate proposals)" \
+  bash -c "grep -q -i 'source-established mandates' '$skill_md' && grep -q -i 'candidate options' '$skill_md'"
+check "SKILL.md has the workspace-relevance sanity check" \
+  bash -c "grep -q -i 'Workspace-relevance sanity check' '$skill_md' && grep -q -i 'ephemeral' '$skill_md'"
+check "SKILL.md includes course-correction hygiene" \
+  bash -c "grep -q -i 'Course-corrections' '$skill_md' && grep -q -i 'pendulum over-correction' '$skill_md'"
+check "SKILL.md clarifies skill vs protocol version reporting" \
+  bash -c "grep -q '^## Version reporting' '$skill_md' && grep -q 'Lore protocol v0.1' '$skill_md'"
+check "workflows.md has Creating from a founding source procedure" \
+  bash -c "grep -q '^### Creating from a founding source' '$wf' && grep -q -i 'Authority separation' '$wf'"
+check "workflows.md has the two-part post-write audit" \
+  bash -c "grep -q -i 'Source fidelity' '$wf' && grep -q -i 'Mechanical integrity' '$wf'"
+check "workflows.md covers course-correction hygiene under Maintain" \
+  bash -c "grep -q -i 'Course-corrections and charter realignments' '$wf' && grep -q -i 'pendulum over-correction' '$wf'"
+check "adopt.md contrasts Adopt with creating from a founding source" \
+  grep -q -i 'Adopt vs\. Create from a founding source' "$adopt_ref"
+check "protocol.md does not abbreviate protocol v0.1 as 'Lore v0.1'" \
+  bash -c "! grep -q 'Lore v0\.1' '$proto'"
+
 # --- 4. Templates ------------------------------------------------------------
 
 section "Templates"
@@ -237,6 +260,14 @@ check "START_HERE template warns that deletion is permanent" grep -q -i 'deletio
 check "TODO template says finished milestones are collapsed" grep -q -i 'not a ledger' "$tpl/TODO.md"
 check "DECISIONS template is terse (Why / Implications)" \
   bash -c "grep -q '^\*\*Why:\*\*' '$tpl/DECISIONS.md' && grep -q '^\*\*Implications:\*\*' '$tpl/DECISIONS.md'"
+check "DECISIONS template restricts entries to settled decisions only" \
+  bash -c "grep -q -i 'settled decisions' '$tpl/DECISIONS.md' && grep -q -i 'candidate options' '$tpl/DECISIONS.md'"
+check "PLAN template separates settled mandates from provisional drafts" \
+  bash -c "grep -q -i 'provisional' '$tpl/PLAN.md' && grep -q -i 'silently settle' '$tpl/PLAN.md'"
+check "START_HERE template notes verbatim charter rule and relative Map paths" \
+  bash -c "grep -q -i 'founding charter' '$tpl/START_HERE.md' && grep -q -i 'strictly relative to' '$tpl/START_HERE.md'"
+check "START_HERE template carries standalone settled-decisions and relative-path rules" \
+  bash -c "grep -q -i 'unapproved draft proposals' '$tpl/START_HERE.md' && grep -q -i 'paths relative to this directory' '$tpl/START_HERE.md'"
 
 # --- 5. Workspaces -----------------------------------------------------------
 
@@ -271,14 +302,25 @@ validate_project() {
 
     # Every path in the map's first column must exist, except that PLAN.md
     # may be absent in the incomplete-project fixture.
-    local missing=""
+    local map_paths missing="" unlisted_docs="" f rel
+    map_paths="$(grep -E '^\| *`[^`]+` *\|' "$start" | sed -E 's/^\| *`([^`]+)`.*/\1/')"
     while IFS= read -r path; do
       [ -z "$path" ] && continue
       [ "$path" = "PLAN.md" ] && [ -n "$incomplete" ] && continue
       [ -e "$dir/$path" ] || missing="$missing $path"
-    done < <(grep -E '^\| *`[^`]+` *\|' "$start" | sed -E 's/^\| *`([^`]+)`.*/\1/')
+    done <<< "$map_paths"
     if [ -z "$missing" ]; then ok "$dir: every document in the map exists"
     else bad "$dir: every document in the map exists (missing:$missing)"; fi
+
+    # Every non-tmp document (except START_HERE.md) must be listed in the map.
+    while IFS= read -r f; do
+      rel="${f#"$dir"/}"
+      [ "$rel" = "START_HERE.md" ] && continue
+      case "$rel" in tmp/*) continue ;; esac
+      printf '%s\n' "$map_paths" | grep -q -x -F -- "$rel" || unlisted_docs="$unlisted_docs $rel"
+    done < <(find "$dir" -type f | sort)
+    if [ -z "$unlisted_docs" ]; then ok "$dir: every non-tmp document is listed in the map"
+    else bad "$dir: every non-tmp document is listed in the map (unlisted:$unlisted_docs)"; fi
   fi
 
   local todo="$dir/TODO.md"
@@ -304,6 +346,12 @@ validate_project() {
     done
     if [ -z "$undefined" ]; then ok "$dir: milestone labels in TODO.md are defined in PLAN.md"
     else bad "$dir: milestone labels in TODO.md are defined in PLAN.md (undefined:$undefined)"; fi
+    local untracked=""
+    for label in $(grep -o -E '^### M[0-9]+\b' "$dir/PLAN.md" | awk '{print $2}' | sort -u); do
+      grep -q -E "\b$label\b" "$todo" || untracked="$untracked $label"
+    done
+    if [ -z "$untracked" ]; then ok "$dir: every PLAN.md milestone appears in TODO.md"
+    else bad "$dir: every PLAN.md milestone appears in TODO.md (missing:$untracked)"; fi
   fi
 
   if [ -f "$dir/HANDOFF.md" ]; then
@@ -348,10 +396,13 @@ validate_project() {
     bad "$dir: no session logs, progress reports, or changelogs"
   else ok "$dir: no session logs, progress reports, or changelogs"; fi
 
-  # No leftover template placeholders or guidance comments; no absolute paths.
+  # No leftover template placeholders or guidance comments; no absolute or parent-traversal paths.
   if grep -r -n -E '<!--|<(Project title|Summary|Task|Next action|Milestone name)' "$dir" >/dev/null 2>&1; then
     bad "$dir: no leftover template placeholders or guidance comments"
   else ok "$dir: no leftover template placeholders or guidance comments"; fi
+  if grep -r -n -E '\.\./[A-Za-z0-9_.]|(/home/|/Users/)[A-Za-z0-9_.-]+/|[A-Z]:\\\\Users' "$dir" >/dev/null 2>&1; then
+    bad "$dir: no parent-traversal or machine-specific paths"
+  else ok "$dir: no parent-traversal or machine-specific paths"; fi
 
   local broken=""
   while IFS= read -r file; do

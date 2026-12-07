@@ -89,7 +89,11 @@ changed, and Git will not back up or share it.
 
 ## Initialize
 
-1. Resolve the workspace root (`SKILL.md`, Step 2).
+1. Resolve the workspace root (`SKILL.md`, Step 2). If rule 2 resolves to a
+   Git working tree plainly unrelated to the undertaking — or an ephemeral /
+   temporary worktree where untracked `.lore/` files would be stranded — stop
+   and confirm the target directory with the user before creating anything
+   (never search elsewhere on the filesystem unasked).
 2. If `.lore/` exists, list its projects and report; change nothing.
 3. Otherwise create `.lore/` and apply [Git exclusion](#git-exclusion) (skip
    outside Git). Create nothing else — no `archive/`, README, or config.
@@ -98,11 +102,18 @@ changed, and Git will not back up or share it.
 
 ## Create
 
-1. **Understand the undertaking.** Gather goals, constraints, decisions, prior
-   attempts, and acceptance criteria — mining the current conversation
-   thoroughly if referenced. Inspect the repository just enough to ground the
-   plan; ask only about gaps that change its shape, and record smaller
-   unknowns as open questions in `PLAN.md`.
+1. **Confirm workspace relevance and understand the undertaking.** Run the
+   Step 2 sanity check above before creating anything (if the enclosing Git
+   repo is plainly unrelated or an ephemeral worktree, stop and ask where to
+   place the workspace). Then scale to the input:
+   - *Simple request:* gather goals, constraints, decisions, prior attempts,
+     and acceptance criteria proportionally; inspect the repo just enough to
+     ground the plan; ask only about shape-changing gaps and record smaller
+     unknowns as open questions in `PLAN.md`.
+   - *Founding source* (attached/pasted charter, RFC, PRD, specification, or
+     detailed multi-part prompt meant to remain authoritative — distinct from
+     [Adopt](adopt.md), which converts and retires legacy notes): run
+     **Creating from a founding source** below before drafting any files.
 2. **Choose the identifier.** Match `[a-z0-9]+(-[a-z0-9]+)*` (≤ 64 chars, not
    `archive`; normalize input like `"Billing Rewrite"` → `billing-rewrite`;
    reject `/`, `\`, `..`). Check **case-insensitively** against active
@@ -115,18 +126,70 @@ changed, and Git will not back up or share it.
 4. **Write core documents** from `assets/templates/START_HERE.md`, `PLAN.md`,
    and `TODO.md`, stripping all HTML comments and scaling to fit:
    - `START_HERE.md`: `# <Title>`, blank line, 1–3 sentence summary; keep
-     `## How to work in this workspace` intact; list only existing non-`tmp/`
-     files in `## Map`.
+     `## How to work in this workspace` intact; list every existing non-`tmp/`
+     file (except `START_HERE.md`) in `## Map` using paths strictly relative
+     to the project directory.
    - `PLAN.md`: only sections with content; labeled milestones (`M1`, `M2`, …)
      with acceptance criteria; no checkboxes or status.
-   - `TODO.md`: milestone list, first milestone tasks, `## Blockers`
-     (`None.`), and a concrete `## Next action`.
+   - `TODO.md`: milestone list matching `PLAN.md` labels, first milestone
+     tasks, `## Blockers` (`None.`), and a concrete `## Next action`.
 5. **Optional documents** (`DECISIONS.md`, `HANDOFF.md`, supporting files):
-   create only if real content exists now. No empty placeholders, `tmp/`, or
-   conversation summaries.
-6. **Report** location, identifier, milestones, open questions, and proposed
-   first action. Stop — unless also asked to start, in which case begin the
-   first action and follow [Maintain](#maintain).
+   create only if real content exists now — **settled decisions only** in
+   `DECISIONS.md` (never candidate proposals). No empty placeholders, `tmp/`,
+   or conversation summaries.
+6. **Two-part post-write audit** *(required before reporting on source-grounded
+   or multi-file projects; quick sanity check on small 3-file projects)*:
+   - **Part 1 — Source fidelity & balance** *(founding-source projects)*:
+     re-read the founding source section by section against the files on disk.
+     Confirm: (a) governing ethos sits at the structural center; (b) every
+     section, enumerated variable, constraint, distinct control condition,
+     caveat, and anti-goal is faithfully reflected; (c) no explicitly open
+     decision was silently locked; (d) no bias or over-correction distorted
+     the source's nuance. Fix gaps before reporting.
+   - **Part 2 — Mechanical integrity** *(multi-file projects or major
+     rewrites)*: verify (a) 100% `START_HERE.md` Map parity (every non-`tmp/`
+     file except `START_HERE.md` listed, every Map path exists); (b) exact
+     `PLAN.md` ↔ `TODO.md` milestone label parity; (c) zero checkboxes or
+     status markers in `PLAN.md`, only `- [ ]` / `- [x]` in `TODO.md` (plain
+     bullets under `## Deferred`); (d) all internal links strictly relative to
+     the project root (no bare subfolder filenames, `../` escapes, or absolute
+     paths); (e) zero leftover HTML comments or template placeholders;
+     (f) zero stale labels, decision IDs, or broken links across all files.
+7. **Report** location, identifier, milestones, open questions, and proposed
+   first action (naming `"Lore protocol v0.1"` or `"Lore skill v<version> /
+   protocol v0.1"` — never `"Lore v0.1"`). Stop unless also asked to start, in
+   which case begin the first action and follow [Maintain](#maintain).
+
+### Creating from a founding source
+
+Skip this section for simple conversational requests. When initializing from a
+rich, authoritative founding source:
+
+1. **Pre-write extraction** (before drafting any file): hold explicitly:
+   - *Governing ethos & primary thesis:* core mission, non-negotiable spirit,
+     and priority hierarchy. Match the workspace's **center of gravity**
+     (discovery summary, orientation, M1 focus, file split, and volume
+     allocation) to the *source's* priorities — not default agent priors (e.g.,
+     do not center a first-principles invention charter on literature dossiers).
+   - *Settled mandates & hard constraints:* explicit scope, requirements,
+     enumerated variables, distinct experimental/control arms, commitments.
+   - *Explicitly open decisions:* every item left unsettled must stay open.
+   - *Nuances, caveats, & anti-goals:* explicit non-goals and qualifications.
+   - *Verbatim preservation:* for a human-authored founding charter/spec, save
+     it verbatim as a read-only supporting doc (e.g., `CHARTER.md`), add it to
+     `START_HERE.md`'s Map, and add a preservation rule in `## Project-specific
+     instructions` unless the user specifies otherwise.
+2. **Authority separation (mandates vs. candidate proposals):**
+   - Put only **source-established mandates and settled user choices** in
+     `DECISIONS.md` and binding sections of `PLAN.md`.
+   - Label any agent-proposed framework, taxonomy, or option explicitly as
+     *Candidate Proposal / Draft (Open)*; **never** record it in `DECISIONS.md`
+     and **never** bake it into downstream requirements or milestone acceptance
+     criteria as a settled prerequisite.
+   - Fulfill requests for a *"richly detailed"* or *"deeply researched"*
+     workspace around unsettled areas via **structured options, competing
+     interpretations, tradeoffs, and falsifiable design spaces** — never by
+     silently locking one agent-invented scheme.
 
 ## List
 
@@ -220,11 +283,22 @@ significant discovery, pause), not after every tool call.
   - *Better:* `Legacy adapter stays: embedded player still depends on its
     compatibility interface.`
 - **Decisions & interim results.** Create `DECISIONS.md` from template only
-  for consequential, non-obvious decisions constraining later work (`Why`,
-  `Implications`, `Rejected` when tempting). Keep undecided benchmarks or
-  comparisons in `HANDOFF.md` / `tmp/`; once decided, keep justifying evidence
-  with the decision and discard the rest. Rewrite or remove superseded entries
-  (keeping a one-line warning only if forgetting risks repeating a mistake).
+  for consequential, non-obvious settled decisions constraining later work
+  (`Why`, `Implications`, `Rejected` when tempting) — never draft proposals or
+  open options. Keep undecided benchmarks or comparisons in `HANDOFF.md` /
+  `tmp/`; once decided, keep justifying evidence with the decision and discard
+  the rest. Rewrite or remove superseded entries (keeping a one-line warning
+  only if forgetting risks repeating a mistake).
+- **Course-corrections and charter realignments.** When correcting misalignment
+  with a founding source or doing a major rewrite: (1) re-read the full
+  founding source and every affected file **from disk** (never patch from
+  memory); (2) guard against **pendulum over-correction** so fixing one missed
+  principle never drops another stated nuance, caveat, or balance in the same
+  source (e.g., do not add rigid anti-literature gag rules when the source uses
+  literature as evidence or baselines); (3) never add unapproved choices to
+  `DECISIONS.md` to enforce a correction; (4) scan **all** remaining project
+  files for stale decision IDs, milestone labels, or cross-references, then
+  re-run the Part 2 mechanical integrity audit (`Create` step 6).
 - **Completing a milestone.** Confirm `PLAN.md` acceptance criteria, check the
   milestone in `TODO.md`, delete its finished subtasks under `## Current
   milestone` (keeping a short note under the milestone line only if an outcome
@@ -406,7 +480,11 @@ project files or folders.
 - **Cluttered workspace.** Mention clutter during List/Inspect without editing.
   During Resume, do the work, leave touched parts (and a single fresh handoff)
   current, and offer [Consolidate](#consolidate) separately.
-- **Concurrent writers.** Lore v0.1 has no locking; warn rather than overwrite
-  if another session is actively editing the same project.
+- **Concurrent writers.** Lore protocol v0.1 has no locking; warn rather than
+  overwrite if another session is actively editing the same project.
+- **Version reporting.** Never abbreviate `protocol v0.1` as `"Lore v0.1"` in
+  user-facing output; write `"Lore protocol v0.1"` or
+  `"Lore skill v<version> / protocol v0.1"` so skill and protocol versions are
+  never conflated.
 - **Project deletion request.** Not a Lore operation. Suggest archiving first;
   delete only on an explicit, unambiguous request.

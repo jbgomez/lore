@@ -37,15 +37,19 @@ Requires only `bash` and standard POSIX tools. It checks:
 - **Templates** — the entry-point template has the discovery header and the
   working instructions; the tracker template uses checkboxes; the plan
   template does not.
-- **Information lifecycle** — the protocol defines the three kinds of
-  information, the `tmp/` convention, safe removal, and a Consolidate
-  operation; the skill and workflow reference teach them; the templates carry
-  the rules a skill-less agent needs.
+- **Information lifecycle & guardrails** — the protocol defines the three kinds
+  of information, the `tmp/` convention, safe removal, and a Consolidate
+  operation; the skill and workflow reference teach them alongside
+  source-grounded creation, authority separation, workspace-relevance checks,
+  course-correction hygiene, two-part post-write audits, and clear version
+  reporting; the templates carry the rules a skill-less agent needs.
 - **Workspaces** — every example and fixture project has a valid identifier,
-  the three core documents, a conforming discovery header, a map whose entries
-  exist, a tracker using only `[ ]` and `[x]` with a next action, a plan with
-  no completion tracking, milestone labels that match between tracker and
-  plan, no leftover template placeholders, and no broken links. Each also
+  the three core documents, a conforming discovery header, exact `START_HERE.md`
+  Map parity (every listed entry exists and every non-`tmp/` document is
+  listed), a tracker using only `[ ]` and `[x]` with a next action, a plan with
+  no completion tracking, bidirectional milestone label parity between tracker
+  and plan, no leftover template placeholders, no `../` or machine-specific
+  paths, and no broken links. Each also
   passes the lifecycle checks: a handoff that is a single dated checkpoint
   rather than stacked sessions; every file in `tmp/` listed in the handoff
   and every temporary file the handoff names present; no struck-through or

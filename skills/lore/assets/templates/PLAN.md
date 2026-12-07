@@ -8,7 +8,10 @@ how it expects to get there. Use only the sections that have real content and
 delete the rest; a small project should have a short plan.
 
 Do not track completion here — no checkboxes, no status. That is TODO.md's job.
-Write unknowns as open questions. Do not fill gaps with guesses.
+Write unknowns as open questions. Do not fill gaps with guesses. Separate
+source-established mandates and settled constraints from agent-proposed drafts:
+label candidate frameworks or options clearly as provisional (Draft / Open) and
+never silently settle open questions.
 
 The plan states what is intended now. When a requirement, assumption, or
 approach changes, rewrite the text that states it. Do not append dated
@@ -40,14 +43,17 @@ deadlines, performance budgets, things that must not break). -->
 
 ## Approach
 
-<!-- The intended strategy and the reasoning behind it. Consequential choices
-with real tradeoffs can be recorded in DECISIONS.md and referenced here. -->
+<!-- The intended strategy and the reasoning behind it. Consequential settled
+choices with real tradeoffs can be recorded in DECISIONS.md and referenced here.
+Where key design choices are still open, present candidate options and tradeoffs
+labeled as provisional rather than stating one draft approach as settled. -->
 
 ## Milestones
 
 <!-- Meaningful increments of progress, each with a stable label and
 acceptance criteria. TODO.md tracks their completion using the same labels.
-Do not renumber a label once it is in use. -->
+Do not renumber a label once it is in use, and do not bake unsettled candidate
+proposals into downstream acceptance criteria as settled prerequisites. -->
 
 ### M1: <Milestone name>
 

@@ -1,6 +1,6 @@
 {
   "name": "lore",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Persistent, filesystem-based project workspaces in a .lore/ directory, so any agent session can continue long-running work where an earlier one stopped.",
   "author": {
     "name": "Joseph Gomez"
