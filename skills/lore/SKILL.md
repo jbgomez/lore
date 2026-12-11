@@ -4,7 +4,7 @@ description: Manage Lore projects — persistent, filesystem-based project works
 license: MIT
 compatibility: Needs an agent that can read and write files in the user's workspace. Uses git when available in a Git repository. No other tools, runtimes, or network access are required.
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
   lore-protocol: "0.1"
 ---
 

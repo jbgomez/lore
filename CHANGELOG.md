@@ -4,6 +4,14 @@ All notable changes to Lore are recorded here. The skill follows
 [Semantic Versioning](https://semver.org/). The protocol carries its own
 version, noted with each release.
 
+## 0.4.1 — 2026-12-11
+
+Implements protocol version 0.1.
+
+### Changes
+
+- Screen project notes for secrets and keep Git exclusions inside .lore/
+
 ## 0.4.0 — 2026-12-07
 
 Implements protocol version 0.1. Hardens project creation from living founding sources, authority separation, workspace-relevance checks, course-correction hygiene, and post-write verification while keeping small projects lightweight.
