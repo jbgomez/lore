@@ -18,8 +18,8 @@ remove its row from START_HERE.md's map: no handoff is better than an empty one.
 It is not a summary of what was accomplished (TODO.md and the repository's
 history show that), not a task list, and not a permanent record. Anything of
 lasting value belongs in a durable document, stated once. Do not paste
-transcripts, diffs, or command output. Do not record secrets (redact raw logs
-before placing them in tmp/).
+transcripts, diffs, or command output. Do not record secrets. Use only logs
+sanitized before they reach the model.
 -->
 
 ## Unfinished

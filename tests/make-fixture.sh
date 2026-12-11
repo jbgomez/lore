@@ -10,7 +10,7 @@
 #
 # Without --empty, the repository also contains:
 #   .lore/                         ten active projects and one archived one,
-#                                  excluded through info/exclude
+#                                  ignored by its own .gitignore
 #   notes/billing-export/          existing project notes, untracked and
 #                                  excluded, already shaped like a workspace
 #   notes/reporting-rewrite/       an old project folder, untracked and
@@ -70,13 +70,8 @@ if [ "$empty" -eq 0 ]; then
   cp -R "$fixtures/existing/billing-export" "$dest/notes/billing-export"
   cp -R "$fixtures/existing/reporting-rewrite" "$dest/notes/reporting-rewrite"
 
-  exclude_file="$(git -C "$dest" rev-parse --git-path info/exclude)"
-  case "$exclude_file" in
-    /*) ;;
-    *) exclude_file="$dest/$exclude_file" ;;
-  esac
-  mkdir -p "$(dirname "$exclude_file")"
-  printf '%s\n' '.lore/' 'notes/' >> "$exclude_file"
+  printf '%s\n' '*' > "$dest/.lore/.gitignore"
+  printf '%s\n' '*' > "$dest/notes/.gitignore"
 fi
 
 echo "Fixture repository created at $dest"

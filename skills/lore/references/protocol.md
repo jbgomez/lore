@@ -629,7 +629,8 @@ none of them requires reviewing every file.
 
 Ensure `.lore/` exists at the workspace root and, in a Git repository, that
 its privacy matches the user's intent ([section 10](#10-git-and-privacy)).
-Nothing else is created: no configuration, no index, no empty `archive/`.
+The only file initialization may need is `.lore/.gitignore`. Create no index
+or empty `archive/`.
 Creating the first project initializes the workspace implicitly.
 
 ### 9.2 Create
@@ -778,14 +779,19 @@ alone.
 - Adoption MUST be requested by the user, who MUST identify the source. An
   implementation MUST NOT search the filesystem for material to adopt, and
   MUST NOT adopt something merely because it came across it.
-- If the source directory also holds unrelated material, or evidently holds
-  several distinct projects, the implementation SHOULD confirm what belongs
-  to the project rather than sweep everything in.
+- Start with metadata only. If the directory holds unrelated material or
+  several distinct projects, the implementation SHOULD confirm what belongs.
+- An agent MUST limit input to relevant project documents. Skip symlinks,
+  sensitive files, raw logs, and unknown file types without opening them.
+  Before any text reaches the model, use user-sanitized input or an offline
+  check that returns only a pass/skip result. Withhold flagged or uncertain
+  content and request a sanitized copy if needed. These limits also apply
+  to source verification and founding documents in [9.2](#92-create).
 
 **Conversion**
 
-The source is raw material, not a structure to preserve. The implementation
-reads all of it and builds the project from what it says:
+Build the project from the cleared material alone. If none is usable, stop
+before creating a project.
 
 - The project's knowledge is sorted as [section 6](#6-information-lifecycle)
   requires and written into the documents of
@@ -816,16 +822,15 @@ reads all of it and builds the project from what it says:
   were not verified against code. Any in-between state ("in review", "done
   pending sign-off", a percentage) becomes an unchecked item stating what
   remains.
-- Conversion MUST NOT lose what the project still needs: outstanding work,
-  open questions, decisions in force and their reasons, constraints, unique
-  evidence and facts from outside the repository, and anything unverified.
+- Conversion MUST preserve outstanding work, open questions, decisions in
+  force and their reasons, constraints, unique evidence, outside facts, and
+  unverified items from the cleared material.
   It MUST NOT change the project's goals or scope, and MUST NOT invent
   content to fill a gap. What the source leaves unclear or contradictory is
   recorded as an open question and raised with the user.
-- Material whose value cannot be judged is kept as a supporting document
-  rather than dropped ([6.7](#67-removing-information)). Secrets found in the
-  source MUST NOT be carried over and their values MUST NOT be echoed in the
-  report; the user is told where they are.
+- Keep cleared notes of uncertain project value as a supporting document
+  ([6.7](#67-removing-information)). Secret values MUST NOT appear in any
+  output or report.
 
 The converted project MUST be well-formed ([3.2](#32-discovering-projects))
 and satisfy sections 5 and 8, exactly as if it had been created under this
@@ -840,13 +845,14 @@ the source is the only way back.
   workspace resolved by [3.1](#31-resolving-the-workspace-root) unless the
   user names another. [Section 4](#4-project-identity) applies. The source
   MUST NOT be modified while this is done.
-- The source is removed only on the user's instruction — given explicitly in
-  the request (when conversion scope is unambiguous and no uncopied secrets
-  remain), or in answer to being asked once the conversion is complete and
-  reported. Only the adopted source (that single file, the confirmed subset of
-  files, or the source directory when adopted in full) is removed; nothing
-  around it is touched. Until it is removed, the user SHOULD be told that the
-  Lore project is now authoritative and the source is stale.
+- If any files were skipped or withheld, report those paths and any gaps.
+  The entire source MUST remain intact even on a move request. Do not offer
+  removal or declare the source obsolete.
+- After a complete conversion, remove the unchanged original only on the
+  user's explicit instruction in the request or in answer to being asked
+  once the conversion is reported. Limit removal to the adopted file,
+  confirmed subset of files, or source directory when adopted in full.
+  Tell the user which project is now authoritative.
 - Removing a source that Git tracks changes that repository's working tree,
   and if the workspace is ignored the material leaves version control;
   removing an untracked source is permanent. The user MUST be told accurately
@@ -880,27 +886,24 @@ the user explicitly asks for it.
 
 ## 10. Git and privacy
 
-A workspace is private and untracked by default. In a Git repository, an
-implementation creating a workspace SHOULD:
+New workspaces in Git should stay untracked by default. Keep Git checks
+read-only. Lore MUST NOT modify Git metadata, repository settings, or ignore
+rules outside the workspace.
 
-1. Check whether any file under `.lore/` is already tracked. If so, the
-   workspace is evidently shared on purpose: leave tracking alone, add no
-   ignore rules, and tell the user. Tracked files MUST NOT be untracked
-   without an explicit request.
-2. Otherwise, check whether `.lore/` is already ignored. If so, do nothing.
-3. Otherwise, add `/.lore/` to the repository-local exclude file — the path
-   reported by `git rev-parse --git-path info/exclude`, which is correct for
-   ordinary clones, worktrees, and submodules alike. This keeps the root
-   workspace out of version control without changing any tracked file or
-   affecting nested directories elsewhere in the repository.
-
-If the user wants a shared convention instead, adding `/.lore/` to the tracked
-`.gitignore` (private for everyone) or committing workspace contents (shared)
-are both legitimate, and the user's choice to make.
+1. Check whether the workspace is tracked or already ignored. Preserve
+   existing workspaces and rules. Add nothing if already covered, tracked,
+   outside Git, or intended for sharing.
+2. Otherwise, when creating a new `.lore/` directory in Git, the implementation
+   SHOULD create `.lore/.gitignore` containing the single pattern `*`. This
+   excludes the workspace contents, including the ignore file itself. Never
+   follow symlinks or overwrite files to set up exclusion.
+3. Verify the result when possible. Report tracked or visible files and
+   explicitly warn when exclusion fails or cannot be verified.
 
 An implementation MUST NOT:
 
 - stage, commit, or push workspace contents unless explicitly asked;
+- untrack files without an explicit request;
 - remove or rewrite existing ignore rules;
 - send workspace contents to any external service as part of this protocol.
 

@@ -31,61 +31,35 @@ relative to the skill directory.
 
 ## Git exclusion
 
-Run whenever creating `.lore/` in a Git repository:
+Keep Git access read-only. Never edit Git metadata, repository settings, or
+ignore files outside `.lore/`. This applies equally in ordinary checkouts,
+worktrees, and submodules.
 
-```sh
-root="$(git rev-parse --show-toplevel)"
-```
+1. Skip exclusion outside Git or when the user wants to share the workspace.
+   Never follow a symlink at `.lore/` or its ignore file. Leave existing
+   workspaces and rules alone.
+2. In Git, check tracking and ignore status at the resolved workspace root.
+   These checks need no probe file on disk.
 
-**1. Tracked already?**
+   ```sh
+   git -C "$root" ls-files -- .lore/
+   git -C "$root" check-ignore -q -- .lore/probe/file
+   ```
 
-```sh
-git -C "$root" ls-files -- .lore | head -n 1
-```
-
-Any output means the workspace is deliberately shared: add no ignore rules,
-untrack nothing, and tell the user it is tracked.
-
-**2. Already ignored?**
-
-```sh
-git -C "$root" check-ignore -q .lore/probe/file && echo ignored
-```
-
-The probe path need not exist; a nested non-`.md` path avoids false positives
-from `*.md` rules and false negatives from `.lore/*/` rules. If it prints
-`ignored`, do nothing.
-
-**3. Otherwise add a root-anchored local exclusion:**
-
-```sh
-exclude_file="$(git -C "$root" rev-parse --git-path info/exclude)"
-case "$exclude_file" in /*) ;; *) exclude_file="$root/$exclude_file" ;; esac
-mkdir -p "$(dirname "$exclude_file")"
-if [ -s "$exclude_file" ] && [ "$(tail -c 1 "$exclude_file" | wc -l)" -eq 0 ]; then
-  printf '\n' >> "$exclude_file"
-fi
-printf '%s\n' '/.lore/' >> "$exclude_file"
-```
-
-Always resolve `info/exclude` through Git (in a worktree or submodule `.git`
-is a file). Ensure a trailing newline first so the previous line is never
-corrupted. Using `/.lore/` excludes only the root workspace, leaving nested
-`.lore` directories elsewhere unaffected.
-
-**Without shell access or if `.git/` is sandbox-blocked:** inspect
-`<root>/.git`. If it is a writable directory, append `/.lore/` (with a leading
-newline if needed) to `<root>/.git/info/exclude`. If it is a file or writing
-is blocked, do not pretend exclusion succeeded — tell the user `.lore/` is not
-yet excluded and how to add `/.lore/` to `info/exclude` or `.gitignore`.
-
-**4. Report** in one sentence: `.lore/` is excluded locally, no tracked file
-changed, and Git will not back up or share it.
-
-- *Team-wide private:* add `/.lore/` to `.gitignore` only when asked.
-- *Shared with team:* add no ignore rule; never stage, commit, or push
-  workspace files unless asked.
-- Never remove existing ignore rules or run `git rm --cached` unasked.
+   Any tracked paths mean the workspace is shared. Tell the user and add
+   nothing. If the nested non-Markdown probe is ignored (exit 0), the
+   workspace already has coverage. Exit 1 means the probe is visible.
+   Treat errors as unknown.
+3. Only for a **new, untracked** workspace without coverage, create
+   `.lore/.gitignore` with a single line containing `*`. This ignores itself
+   and project contents in this workspace alone. Never overwrite an existing
+   file. With file tools alone, use the same rule only in a real directory
+   you just created in a known Git checkout.
+4. Verify with the probe again and check actual new paths after writing.
+   Report whether the files are tracked, ignored, visible, or unverified.
+   If Git checks are unavailable or exclusion fails, warn that files could
+   be committed. Never fall back to changing repository settings.
+   Ignored files have no Git backup. Never stage, commit, or push unless asked.
 
 ## Initialize
 
@@ -96,7 +70,7 @@ changed, and Git will not back up or share it.
    (never search elsewhere on the filesystem unasked).
 2. If `.lore/` exists, list its projects and report; change nothing.
 3. Otherwise create `.lore/` and apply [Git exclusion](#git-exclusion) (skip
-   outside Git). Create nothing else — no `archive/`, README, or config.
+   outside Git). Leave `archive/` and project documents for later.
 4. Report location and privacy state. If also asked to start a project, go on
    to [Create](#create).
 
@@ -110,10 +84,10 @@ changed, and Git will not back up or share it.
      and acceptance criteria proportionally; inspect the repo just enough to
      ground the plan; ask only about shape-changing gaps and record smaller
      unknowns as open questions in `PLAN.md`.
-   - *Founding source* (attached/pasted charter, RFC, PRD, specification, or
-     detailed multi-part prompt meant to remain authoritative — distinct from
-     [Adopt](adopt.md), which converts and retires legacy notes): run
-     **Creating from a founding source** below before drafting any files.
+   - *Founding source* (charter, RFC, PRD, specification, or detailed prompt
+     meant to remain authoritative, distinct from [Adopt](adopt.md)):
+     [screen source files](adopt.md#2-screen-before-reading) before opening
+     them, then follow **Creating from a founding source** below.
 2. **Choose the identifier.** Match `[a-z0-9]+(-[a-z0-9]+)*` (≤ 64 chars, not
    `archive`; normalize input like `"Billing Rewrite"` → `billing-rewrite`;
    reject `/`, `\`, `..`). Check **case-insensitively** against active
@@ -175,8 +149,8 @@ rich, authoritative founding source:
      enumerated variables, distinct experimental/control arms, commitments.
    - *Explicitly open decisions:* every item left unsettled must stay open.
    - *Nuances, caveats, & anti-goals:* explicit non-goals and qualifications.
-   - *Verbatim preservation:* for a human-authored founding charter/spec, save
-     it verbatim as a read-only supporting doc (e.g., `CHARTER.md`), add it to
+   - *Verbatim preservation:* save only a safe human-authored charter/spec
+     verbatim as a read-only supporting doc (e.g., `CHARTER.md`), add it to
      `START_HERE.md`'s Map, and add a preservation rule in `## Project-specific
      instructions` unless the user specifies otherwise.
 2. **Authority separation (mandates vs. candidate proposals):**
@@ -310,7 +284,7 @@ significant discovery, pause), not after every tool call.
 ## Temporary files
 
 Working files too large or the wrong shape for `HANDOFF.md` (reproduction or
-benchmark scripts, raw logs, drafts, extended scratch notes) belong in
+benchmark scripts, sanitized logs, drafts, extended scratch notes) belong in
 `<project>/tmp/`, not the repository source tree (propose moving a script to
 the codebase only if it earns a permanent home).
 
@@ -327,8 +301,8 @@ the codebase only if it earns a permanent home).
   | `tmp/partner-503s.log` | Redacted sample of failing responses | Root cause is confirmed or ruled out |
   ```
 
-- **Redact secrets, tokens, cookies, and auth headers** before writing raw
-  logs to `tmp/` (critical if `.lore/` is Git-tracked).
+- Use only logs sanitized before they reach the model. Omit any sample
+  that may contain tokens, cookies, auth headers, or other secrets.
 - Create `tmp/` when first needed; delete when empty. Before reading or
   deleting any path from `HANDOFF.md`, confirm it stays strictly inside
   `<project>/tmp/` and is not a symlink pointing outside the project.

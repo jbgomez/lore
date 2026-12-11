@@ -45,7 +45,8 @@ a project progresses, not merely larger.
 
 ```text
 my-application/
-├── .lore/                         private, Git-ignored by default
+├── .lore/                         contents Git-ignored by default
+│   ├── .gitignore                 local to this workspace, when needed
 │   ├── router-migration/          one project
 │   │   ├── START_HERE.md          entry point: orientation, instructions, map
 │   │   ├── PLAN.md                intent: goals, scope, approach, milestones
@@ -78,7 +79,8 @@ unsaved-changes guard the whole way through.
 ```
 
 The agent creates `.lore/router-migration/` with a plan, a milestone tracker,
-and an entry point, and excludes `.lore/` from Git locally.
+and an entry point. By default a new workspace keeps its contents out of Git
+using [a rule inside the workspace](#git-and-privacy).
 
 **2. Do real work.**
 
@@ -287,8 +289,7 @@ Notes:
 - A symlink to your clone works in place of a copy and makes updating a
   `git pull`.
 - A repository-level install adds files to that repository. Commit them to
-  share the skill with your team, or exclude them (for example in
-  `.git/info/exclude`) to keep it to yourself.
+  share the skill with your team, or use a user-level install for personal use.
 - Other tools implementing the [Agent Skills](https://agentskills.io)
   directory convention (such as Antigravity, Cursor, or Gemini CLI) work the
   same way by placing `skills/lore/` in their skills directory.
@@ -423,43 +424,43 @@ Convert this project folder into a Lore project: docs/wip/billing-export
 Migrate my notes for the API redesign in ~/notes/api-redesign into Lore here.
 ```
 
-Any location works, and any shape. Adopting means converting, not wrapping:
+The agent first checks file names and types. It skips sensitive files such as
+`.env`, private keys, and raw logs without opening them. It uses sanitized
+copies or checks relevant notes locally before their text reaches the model.
+Screening can miss secrets, so provide sanitized material whenever possible.
+If the agent cannot safely read a document, it can ask for a sanitized copy
+or summary.
 
-- **The result is a real Lore project.** The agent reads everything, then
-  rebuilds it: current intent in the plan, state in the tracker under Lore's
-  meaning of "done", decisions still in force, work in flight in a handoff,
-  and the supporting material later work still depends on.
+- **The result is a real Lore project.** From the cleared notes, the agent
+  builds a plan, tracker, and entry point, keeping decisions still in force,
+  work in flight, and supporting material later work still depends on.
 - **What a Lore workspace would not hold is left behind:** work logs, status
   reports, history, superseded plans, duplicates.
 - **The old folder's own conventions are dropped,** not accommodated — its
   status markers, tracking scheme, naming, sign-off or validation rules.
   Instructions about the project itself (commands, constraints, things not to
-  touch) are kept.
-- **Nothing the project still needs is lost.** Outstanding work, open
-  questions, decisions and their reasons, and facts that exist in only one
-  place are carried over. Gaps and contradictions are raised with you, not
-  papered over.
-- **Your original is not touched.** The project is built in `.lore/`, and the
-  old folder stays exactly as it was until you say to remove it. Conversion
-  leaves material behind on purpose, so the original is your way back.
+  touch) are checked for safety before inclusion.
+- **Gaps are reported.** The agent preserves outstanding work, open questions,
+  decisions and their reasons, and unique facts from the cleared notes.
+- **You control the original.** Removal requires a complete conversion and
+  your explicit request or confirmation. If any files are skipped, the agent
+  identifies them by path and leaves the whole source intact, even if you
+  asked to move it.
 - It happens only when you ask, and only for the path you name. The agent
   does not search for things to adopt.
 
 ## Git and privacy
 
-Lore workspaces are private by default.
+By default, Lore keeps new workspaces local. If a new workspace in Git needs
+an ignore rule, the agent creates `.lore/.gitignore` containing `*`. This
+ignores the project's files and the ignore file itself, only in that
+workspace. Git metadata, the repository's root `.gitignore`, and other
+worktrees stay untouched.
 
-When the agent creates `.lore/` in a Git repository, it adds `/.lore/` to that
-repository's local exclude file (`info/exclude`, located through Git so that
-worktrees and submodules are handled correctly). No tracked file changes, and
-nothing about Lore appears in your commits. If `.lore/` is already ignored it
-adds nothing; if files under `.lore/` are already tracked, it leaves tracking
-alone and tells you.
-
-You can choose otherwise. Adding `/.lore/` to the tracked `.gitignore` makes the
-convention explicit for a team; committing `.lore/` shares the workspaces
-themselves. Either way, the agent does not stage, commit, or push workspace
-files unless you ask.
+The agent leaves existing workspaces, ignore rules, and tracked files alone.
+It reports when exclusion fails or cannot be verified. If you plan to share
+the workspace, say so during setup and Lore will skip the rule. The agent
+does not stage, commit, or push workspace files unless you ask.
 
 Understand the tradeoff:
 

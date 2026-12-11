@@ -42,8 +42,9 @@ special tool to use it — read and edit the files directly.
   open options, and keep provisional proposals labeled as open.
 - Never invent findings, statuses, dates, or verification results; mark
   inferred values as inferred where you write them.
-- Never write secrets or credentials into this workspace or `tmp/` (redact raw
-  logs first), and never stage, commit, or push workspace files unless asked.
+- Keep secrets out of model context and workspace files, including `tmp/`.
+  Use only sanitized logs. Never stage, commit, or push workspace files unless
+  asked.
 
 **Keep this workspace current, not historical.** It holds what the next
 session needs to know, not a record of what past sessions did.
